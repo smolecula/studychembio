@@ -3109,6 +3109,215 @@ init();
   });
 })();
 </script>
+  <!-- ============================================================
+     ССЫЛКА НА МАТЕРИАЛЫ В КАРТОЧКЕ ЗАНЯТИЯ (учитель + ученик)
+     ============================================================ -->
+<script>
+(function () {
+  function init() {
+    if (typeof window.openLessonModal !== 'function' ||
+        typeof window.saveLessonFromModal !== 'function' ||
+        typeof window.renderAttachmentList !== 'function' ||
+        typeof window.doLogin !== 'function' ||
+        typeof window.render !== 'function' ||
+        typeof state === 'undefined') {
+      setTimeout(init, 60);
+      return;
+    }
+
+    // 1. Показываем ссылку как кликабельный файл
+    if (!window._tpRenderAttWrapped) {
+      window._tpRenderAttWrapped = true;
+      const _origAtt = window.renderAttachmentList;
+      window.renderAttachmentList = function (items, mode) {
+        if (!Array.isArray(items)) return _origAtt(items, mode);
+        const links = items.filter(x => x && x._isLink);
+        const normal = items.filter(x => !x || !x._isLink);
+        let html = normal.length ? _origAtt(normal, mode) : '';
+        if (links.length) {
+          html += '<div class="file-list">' + links.map(l => `
+            <div class="file-row">
+              <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.file_name || '🔗 Ссылка на материалы')}</a>
+            </div>
+          `).join('') + '</div>';
+        }
+        return html;
+      };
+    }
+
+    // 2. Добавляем синтетическую ссылку в список вложений для отображения
+    function injectSyntheticLinks() {
+      if (!state || !Array.isArray(state.lessons)) return;
+      state.lessons.forEach(l => {
+        if (!l || !l.homework) return;
+        if (!Array.isArray(l.homework.attachments)) l.homework.attachments = [];
+        l.homework.attachments = l.homework.attachments.filter(a => !a || !a._isLink);
+        if (l.homework.link) {
+          l.homework.attachments.push({
+            id: 'link_' + l.id,
+            _isLink: true,
+            url: l.homework.link,
+            file_name: '🔗 Ссылка на материалы',
+            mime_type: 'text/uri-list'
+          });
+        }
+      });
+    }
+
+    // 3. Перед сохранением убираем синтетические вложения, чтобы не записывать мусор в базу
+    if (!window._tpSaveWrapped) {
+      window._tpSaveWrapped = true;
+      const _prevSave = window.save;
+      window.save = function () {
+        const backup = [];
+        (state.lessons || []).forEach(l => {
+          if (l && l.homework && Array.isArray(l.homework.attachments)) {
+            const kept = l.homework.attachments.filter(a => !a || !a._isLink);
+            const removed = l.homework.attachments.filter(a => a && a._isLink);
+            if (removed.length) {
+              backup.push({ l, removed });
+              l.homework.attachments = kept;
+            }
+          }
+        });
+        _prevSave();
+        backup.forEach(({ l, removed }) => {
+          l.homework.attachments = l.homework.attachments.concat(removed);
+        });
+      };
+    }
+
+    // 4. Оборачиваем render
+    if (!window._tpRenderWrapped) {
+      window._tpRenderWrapped = true;
+      const _origRender = window.render;
+      window.render = function () {
+        injectSyntheticLinks();
+        _origRender();
+        annotateStudentLinks();
+      };
+    }
+
+    // 5. Запоминаем ссылку при открытии модалки
+    if (!window._tpOpenModalWrapped) {
+      window._tpOpenModalWrapped = true;
+      const _origOpen = window.openLessonModal;
+      window.openLessonModal = function (preset, defType) {
+        if (preset && typeof preset === 'object') {
+          window._modalLessonLink = (preset.homework && preset.homework.link) || '';
+        } else {
+          window._modalLessonLink = '';
+        }
+        return _origOpen(preset, defType);
+      };
+    }
+
+    // 6. Добавляем поле ввода ссылки в модалку
+    const modalRoot = document.getElementById('modal-root');
+    if (modalRoot && !window._tpModalObserved) {
+      window._tpModalObserved = true;
+      const obs = new MutationObserver(() => {
+        const hwText = document.getElementById('les-hw-text');
+        if (hwText && !document.getElementById('les-hw-link')) {
+          const wrap = document.createElement('div');
+          wrap.className = 'full';
+          wrap.id = 'les-hw-link-wrap';
+          wrap.innerHTML = `
+            <label class="lbl">Ссылка на материалы / ДЗ (Google Drive, Яндекс.Диск и т.п.)</label>
+            <input class="inp" id="les-hw-link" type="url" value="${esc(window._modalLessonLink || '')}" placeholder="https://drive.google.com/...">
+            <div class="sub" style="margin-top:4px;font-size:12px">Ученик увидит эту ссылку в карточке занятия и сможет открыть в новой вкладке.</div>
+          `;
+          const parentDiv = hwText.closest('div');
+          if (parentDiv && parentDiv.parentNode) {
+            parentDiv.parentNode.insertBefore(wrap, parentDiv.nextSibling);
+          } else if (hwText.parentNode) {
+            hwText.parentNode.appendChild(wrap);
+          }
+        }
+      });
+      obs.observe(modalRoot, { childList: true, subtree: true });
+    }
+
+    // 7. Сохраняем ссылку вместе с занятием
+    if (!window._tpSaveLessonWrapped) {
+      window._tpSaveLessonWrapped = true;
+      const _origSaveLesson = window.saveLessonFromModal;
+      window.saveLessonFromModal = async function (id, isNew) {
+        const linkInput = document.getElementById('les-hw-link');
+        const linkVal = linkInput ? linkInput.value.trim() : '';
+        const prev = (state.lessons || []).find(l => l.id === id);
+        let oldLink;
+        if (prev) {
+          prev.homework = prev.homework || {};
+          oldLink = prev.homework.link;
+          prev.homework.link = linkVal;
+        }
+        await _origSaveLesson(id, isNew);
+        const modalRoot = document.getElementById('modal-root');
+        if (modalRoot && modalRoot.innerHTML.trim() !== '') {
+          if (prev) prev.homework.link = oldLink;
+          return;
+        }
+        const saved = (state.lessons || []).find(l => l.id === id);
+        if (saved) {
+          saved.homework = saved.homework || {};
+          if ((saved.homework.link || '') !== linkVal) {
+            saved.homework.link = linkVal;
+            window.save();
+          }
+          injectSyntheticLinks();
+          window.render();
+          if (state.page === 'calendar' && typeof bindCalendarDnD === 'function') bindCalendarDnD();
+        }
+      };
+    }
+
+    // 8. Дополнительно показываем ссылку в карточках ученика
+    function annotateStudentLinks() {
+      const user = (typeof currentUser === 'function') ? currentUser() : null;
+      if (!user || user.role !== 'student') return;
+      const lessonsWithLink = (state.lessons || []).filter(l =>
+        l.studentId === user.id && l.homework && l.homework.link
+      );
+      if (!lessonsWithLink.length) return;
+
+      document.querySelectorAll('.student-homework-item, .student-lesson-row, .student-review-box').forEach(el => {
+        if (el.querySelector('.tp-material-link')) return;
+        const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        const match = lessonsWithLink.find(l => {
+          const candidates = [l.topic, l.homework && l.homework.text]
+            .filter(Boolean)
+            .map(x => String(x).replace(/\s+/g, ' ').trim());
+          return candidates.some(c => c.length >= 3 && text.includes(c));
+        });
+        if (match) {
+          const a = document.createElement('a');
+          a.className = 'tp-material-link';
+          a.href = match.homework.link;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.style.cssText = 'display:inline-block;margin-top:8px;color:var(--blue);font-weight:500;text-decoration:none;font-size:12.5px';
+          a.textContent = '🔗 Открыть материалы';
+          el.appendChild(a);
+        }
+      });
+    }
+
+    // 9. Следим за обновлениями DOM
+    const main = document.getElementById('main-content') || document.body;
+    if (main && !window._tpMainObserved) {
+      window._tpMainObserved = true;
+      const obsMain = new MutationObserver(() => annotateStudentLinks());
+      obsMain.observe(main, { childList: true, subtree: true });
+    }
+
+    injectSyntheticLinks();
+    console.log('Link field feature initialized');
+  }
+
+  init();
+})();
+</script>
 </body>
 </html>
 <style>
