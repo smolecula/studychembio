@@ -2978,7 +2978,8 @@ init();
 </style>
 </script>
 <!-- ============================================================
-     CLOUDFLARE AUTH + SYNC + MESH STUDENT + LINK ONLY + LOGIN CHANGE + DEMO CLEAN
+     CLOUDFLARE AUTH + SYNC + MESH STUDENT + RESULTS + PROGRAMS + BOARDS
+     + HW DONE CHECKBOX + STUDENT ANSWER + NO STUDENT PASSWORD CHANGE
      ============================================================ -->
 <style id="mesh-student-styles">
 .mesh-lesson-card{
@@ -3028,6 +3029,41 @@ init();
   font-size:18px;cursor:pointer;flex-shrink:0;
 }
 .mesh-modal-close:hover{background:#e2e8f0;color:#0f172a}
+.mesh-prog-card{
+  background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:14px;
+  box-shadow:0 2px 8px rgba(27,48,82,.04);
+}
+.mesh-prog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.mesh-prog-head h2{font-size:17px;font-weight:700;color:#0f172a;margin:0}
+.mesh-prog-desc{font-size:13px;color:#475569;line-height:1.5;margin-bottom:14px}
+.mesh-mod-block{border-top:1px solid #edf0f4;padding-top:14px;margin-top:14px}
+.mesh-mod-title{font-size:14px;font-weight:700;color:#0f172a;margin:0 0 8px 0}
+.mesh-mod-lesson{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;color:#475569}
+.mesh-mod-lesson .dot{color:#1d4ed8;flex-shrink:0}
+.mesh-mod-lesson .t{flex:1;min-width:0}
+.mesh-mod-lesson .h,.mesh-mod-lesson .d{color:#94a3b8;font-size:12px;white-space:nowrap}
+.mesh-res-card{
+  background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:14px;
+  box-shadow:0 2px 8px rgba(27,48,82,.04);
+}
+.mesh-res-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.mesh-res-title{font-size:15px;font-weight:700;color:#0f172a;margin:0 0 4px 0}
+.mesh-res-sub{font-size:12.5px;color:#64748b}
+.mesh-res-score{text-align:right}
+.mesh-res-score .num{font-size:22px;font-weight:700;color:#1d4ed8;line-height:1.1}
+.mesh-res-score .pct{font-size:12px;color:#64748b}
+.mesh-res-rubric-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #f1f5f9;font-size:13px}
+.mesh-res-rubric-topic{flex:1;min-width:0;color:#334155}
+.mesh-res-rubric-score{font-weight:600;white-space:nowrap}
+.mesh-board-card{
+  background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px 18px;margin-bottom:10px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+}
+.hw-done-check{
+  display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;
+  font-size:13.5px;font-weight:600;color:#0f172a;user-select:none;
+}
+.hw-done-check input{width:18px;height:18px;accent-color:#16a34a;cursor:pointer}
 </style>
 
 <script>
@@ -3040,6 +3076,17 @@ init();
     if (!iso) return '';
     const p = String(iso).split('-');
     return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : iso;
+  };
+  const fmtDateTime = iso => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const min = String(d.getMinutes()).padStart(2, '0');
+    return `${dd}.${mm}.${yyyy} ${hh}:${min}`;
   };
 
   function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
@@ -3081,10 +3128,9 @@ init();
   }
 
   function cleanLocalDemo() {
-    let removed = false;
     const demoIds = new Set();
     state.users = (state.users || []).filter(u => {
-      if (isDemoUser(u)) { demoIds.add(u.id); removed = true; return false; }
+      if (isDemoUser(u)) { demoIds.add(u.id); return false; }
       return true;
     });
     if (demoIds.size) {
@@ -3099,7 +3145,7 @@ init();
         }
       }
     }
-    return removed;
+    return demoIds.size;
   }
 
   function getLessonLink(lesson) {
@@ -3182,7 +3228,7 @@ init();
       .catch(err => console.warn('Sync error:', err.message));
   };
 
-  // ---------- 3. Загрузка состояния + автоудаление демо из D1 ----------
+  // ---------- 3. Загрузка состояния ----------
   async function pullState() {
     if (!getToken()) {
       syncReady = false;
@@ -3233,7 +3279,6 @@ init();
         }
         state.users.forEach(u => { if (u) delete u.password; });
 
-        // Синхронизируем актуальный email/имя текущего пользователя
         const me = state.users.find(u => u.id === sess.user.id);
         if (me) {
           me.email = sess.user.email || me.email;
@@ -3246,9 +3291,7 @@ init();
         _originalSave();
         syncReady = true;
 
-        if (demoIds.size) {
-          window.save(); // сохраняем очищенное состояние в app_state
-        }
+        if (demoIds.size) window.save();
       } else {
         state.currentUserId = null;
       }
@@ -3280,6 +3323,8 @@ init();
       setToken(data.token);
       state.currentUserId = data.user.id;
       sessionStorage.setItem('currentUserId', data.user.id);
+      if (data.user.role === 'tutor') state.page = 'calendar';
+      else state.studentPortalTab = 'schedule';
       await pullState();
     } catch (e) {
       if (errEl) errEl.textContent = e.message;
@@ -3291,15 +3336,16 @@ init();
     setToken('');
     syncReady = false;
     state.currentUserId = null;
+    state.studentPortalTab = 'schedule';
     sessionStorage.removeItem('currentUserId');
     render();
     fixLoginUI();
   };
 
-  // ---------- 5. Модалка «Логин и пароль» ----------
+  // ---------- 5. Модалка «Логин и пароль» (ТОЛЬКО ДЛЯ УЧИТЕЛЯ) ----------
   function openAccountModal() {
     const me = state.users.find(u => u.id === state.currentUserId);
-    if (!me) return;
+    if (!me || me.role !== 'tutor') return;
     const root = document.getElementById('modal-root');
     root.innerHTML = `
       <div class="mesh-modal-backdrop" onclick="if(event.target===this)document.getElementById('modal-root').innerHTML=''">
@@ -3311,7 +3357,6 @@ init();
           <label class="lbl">Логин (email)</label>
           <input class="inp" id="acc-email" type="text" value="${esc(me.email || '')}" placeholder="your@email.com">
           <div class="sub" style="font-size:12px;margin-top:4px">Используется для входа в систему. Можно изменить.</div>
-
           <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0">
             <div style="font-size:12px;color:#64748b;margin-bottom:10px">Если хотите сменить пароль — заполните поля ниже. Если меняете только логин — оставьте пароль пустым.</div>
             <label class="lbl">Старый пароль (можно не указывать)</label>
@@ -3335,14 +3380,13 @@ init();
 
   window.submitAccountChange = async function () {
     const me = state.users.find(u => u.id === state.currentUserId);
-    if (!me) return;
+    if (!me || me.role !== 'tutor') return;
     const newEmail = (document.getElementById('acc-email').value || '').trim().toLowerCase();
     const oldPwd = (document.getElementById('pwd-old').value || '').trim();
     const newPwd = (document.getElementById('pwd-new').value || '').trim();
     const newPwd2 = (document.getElementById('pwd-new2').value || '').trim();
     const errEl = document.getElementById('acc-error');
     errEl.textContent = '';
-
     if (!newEmail || !newEmail.includes('@') || !newEmail.includes('.')) {
       errEl.textContent = 'Введите корректный логин (email)';
       return;
@@ -3372,7 +3416,6 @@ init();
       window.save();
       document.getElementById('modal-root').innerHTML = '';
       toast('Аккаунт обновлён');
-      // Обновляем email в шапке, если она уже отрисована
       const topEmail = document.querySelector('.top-user span');
       if (topEmail && me.role === 'tutor') topEmail.textContent = me.email;
       render();
@@ -3385,7 +3428,8 @@ init();
     const top = document.querySelector('.topbar-right, .student-topbar-right');
     if (!top) return;
     const user = state.users.find(u => u.id === state.currentUserId);
-    if (!user) return;
+    // Только преподаватель может менять свой логин и пароль
+    if (!user || user.role !== 'tutor') return;
     if (document.getElementById('btn-change-pwd')) return;
     const btn = document.createElement('button');
     btn.id = 'btn-change-pwd';
@@ -3397,7 +3441,7 @@ init();
     else top.appendChild(btn);
   }
 
-  // ---------- 6. Удаление ученика: синхронно деактивируем в D1 ----------
+  // ---------- 6. Удаление ученика синхронно с D1 ----------
   if (typeof window.deleteStudent === 'function') {
     const _origDeleteStudent = window.deleteStudent;
     window.deleteStudent = function (id) {
@@ -3409,10 +3453,11 @@ init();
     };
   }
 
-  // ---------- 7. Модалка учителя: ссылка вместо файлов ----------
-  function injectTutorLinkField(existingLink) {
+  // ---------- 7. Модалка учителя: ссылка + ответ ученика ----------
+  function injectTutorLinkField(existingLink, lessonObj) {
     const hwText = document.getElementById('les-hw-text');
-    if (!hwText) { setTimeout(() => injectTutorLinkField(existingLink), 40); return; }
+    if (!hwText) { setTimeout(() => injectTutorLinkField(existingLink, lessonObj), 40); return; }
+
     if (!document.getElementById('les-hw-link')) {
       const wrap = document.createElement('div');
       wrap.className = 'full';
@@ -3426,12 +3471,29 @@ init();
       if (parentDiv && parentDiv.parentNode) parentDiv.parentNode.insertBefore(wrap, parentDiv.nextSibling);
       else if (hwText.parentNode) hwText.parentNode.appendChild(wrap);
     }
+
+    // Скрываем устаревшие поля загрузки файлов
     const fileInput = document.getElementById('les-hw-files');
     if (fileInput && fileInput.parentElement) fileInput.parentElement.style.display = 'none';
     const existingFiles = document.getElementById('les-hw-existing');
     if (existingFiles && existingFiles.parentElement) existingFiles.parentElement.style.display = 'none';
+
+    // Превращаем блок "Ответ ученика" в красивый просмотр ответа и статуса
     document.querySelectorAll('.modal .full').forEach(el => {
-      if (/Ответ ученика/i.test(el.textContent || '')) el.style.display = 'none';
+      if (/Ответ ученика/i.test(el.textContent || '')) {
+        const hw = (lessonObj && lessonObj.homework) ? lessonObj.homework : {};
+        const studentText = hw.studentText || '';
+        const status = hw.status === 'done' ? 'Выполнено' : (hw.status === 'pending' ? 'Ждет выполнения' : (hw.text ? 'Ждет выполнения' : 'Не задано'));
+        const submittedAt = hw.submittedAt ? fmtDateTime(hw.submittedAt) : '';
+        el.innerHTML = `
+          <label class="lbl">Ответ ученика / выполненное ДЗ</label>
+          <div class="mesh-block" style="margin-top:0;border-left-color:${hw.status === 'done' ? '#16a34a' : '#d97706'};background:${hw.status === 'done' ? '#f0fdf4' : '#fffbeb'}">
+            <div class="mesh-block-label">Статус: ${status}${submittedAt ? ' · ' + submittedAt : ''}</div>
+            <div class="mesh-block-text">${studentText ? esc(studentText) : 'Ученик пока не написал текстовый ответ'}</div>
+          </div>
+        `;
+        el.style.display = '';
+      }
     });
   }
 
@@ -3439,9 +3501,13 @@ init();
     const _origOpenLesson = window.openLessonModal;
     window.openLessonModal = function (preset, defType) {
       let existingLink = '';
-      if (preset && typeof preset === 'object') existingLink = getLessonLink(preset);
+      let lessonObj = null;
+      if (preset && typeof preset === 'object') {
+        existingLink = getLessonLink(preset);
+        lessonObj = preset;
+      }
       const res = _origOpenLesson.call(this, preset, defType);
-      setTimeout(() => injectTutorLinkField(existingLink), 0);
+      setTimeout(() => injectTutorLinkField(existingLink, lessonObj), 0);
       return res;
     };
   }
@@ -3466,7 +3532,64 @@ init();
     };
   }
 
-  // ---------- 8. КАБИНЕТ УЧЕНИКА (стиль МЭШ) ----------
+  // ---------- 8. Переопределяем вкладку «Занятия» в карточке ученика у учителя, чтобы показывать ответ ученика ----------
+  window.renderStudentLessonsTab = function (s) {
+    const list = state.lessons
+      .filter(l => l.studentId === s.id)
+      .sort((a, b) => (b.date + b.startTime).localeCompare(a.date + a.startTime));
+
+    const totalHw = list.filter(l => l.homework && l.homework.text).length;
+    const doneHw = list.filter(l => l.homework && l.homework.text && l.homework.status === 'done').length;
+    const lastLesson = list[0];
+
+    return `
+      <div class="profile-grid">
+        <div>
+          ${list.length === 0 ? '<div class="empty">У ученика пока нет занятий</div>' : list.map(l => `
+            <div class="panel" style="margin-bottom:12px">
+              <div style="font-size:15px;font-weight:700;margin-bottom:8px">Занятие: ${fmtDate(l.date)} <span style="font-weight:400;color:var(--muted);font-size:13px">· ${esc(l.startTime)}-${esc(l.endTime)}</span></div>
+              <div style="font-size:13.5px;margin-bottom:4px"><span style="color:var(--muted)">Тема(-ы):</span> ${esc(l.topic || '—')}</div>
+              <div style="font-size:13.5px;margin-bottom:4px"><span style="color:var(--muted)">Заметки по занятию:</span> ${esc(l.notes || '—')}</div>
+              <div style="font-size:13.5px;margin-bottom:10px">
+                <span style="color:var(--muted)">Статус ДЗ:</span>
+                <span class="status-pill">${l.homework?.text ? (l.homework.status === 'done' ? 'Выполнено' : 'Ждет выполнения') : 'Не задано'}</span>
+                ${l.homework?.text ? `<span style="margin-left:8px;color:#475569">${esc(l.homework.text)}</span>` : ''}
+              </div>
+              ${l.homework?.studentText ? `
+                <div style="margin-top:8px;padding:10px 12px;background:#f0fdf4;border-left:3px solid #16a34a;border-radius:8px;font-size:13px">
+                  <div style="font-size:11px;text-transform:uppercase;color:#15803d;font-weight:700;margin-bottom:4px">Ответ ученика</div>
+                  <div style="white-space:pre-wrap">${esc(l.homework.studentText)}</div>
+                  ${l.homework.submittedAt ? `<div style="font-size:11px;color:#64748b;margin-top:4px">Отправлено: ${fmtDateTime(l.homework.submittedAt)}</div>` : ''}
+                </div>
+              ` : ''}
+              <div style="text-align:right">
+                <button class="btn ghost sm" onclick="openLessonModalById('${l.id}')">Детали ›</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div>
+          <div class="panel">
+            <h2 class="panel-title">Статистика домашнего задания</h2>
+            <div style="font-size:13.5px;color:var(--blue);font-weight:600;margin-bottom:4px">
+              Задано ${totalHw}/${totalHw} или ${totalHw ? 100 : 0}% (+ 0 доп. ДЗ)
+            </div>
+            <div style="font-size:13.5px;color:var(--blue);font-weight:600">
+              Выполнено ${doneHw}/${totalHw} или ${totalHw ? Math.round(doneHw / totalHw * 100) : 0}%
+            </div>
+          </div>
+          <div class="panel" style="background:var(--blue-soft);border-color:#DBEAFE">
+            <div style="font-size:13px;line-height:1.5">
+              Домашнее задание на последнее занятие ${lastLesson ? `(${fmtDate(lastLesson.date)})` : ''}:
+              <b>${lastLesson?.homework?.text ? (lastLesson.homework.status === 'done' ? 'Выполнено' : 'Ждет выполнения') : 'Не задано'}</b>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  };
+
+  // ---------- 9. КАБИНЕТ УЧЕНИКА: MESH + РЕЗУЛЬТАТЫ + ПРОГРАММЫ + ДОСКИ + ГАЛОЧКА ДЗ + ОТВЕТ ----------
   let studentFilter = 'all';
   let studentCalYear = 2026;
   let studentCalMonth = 11;
@@ -3480,11 +3603,42 @@ init();
       .sort((a, b) => (b.date + b.startTime).localeCompare(a.date + a.startTime));
   }
 
+  window.toggleStudentHwDone = function (lessonId, checked, fromModal) {
+    const l = (state.lessons || []).find(x => x.id === lessonId);
+    if (!l) return;
+    l.homework = l.homework || {};
+    l.homework.status = checked ? 'done' : 'pending';
+    l.homework.submittedAt = new Date().toISOString();
+    window.save();
+    render();
+    if (fromModal) openStudentLessonBlock(lessonId);
+    toast(checked ? 'Отмечено как выполненное ✓' : 'Отметка о выполнении снята');
+  };
+
+  window.saveStudentAnswer = function (lessonId, fromModal) {
+    const textareaId = fromModal ? ('stu-ans-modal-' + lessonId) : ('stu-ans-' + lessonId);
+    const el = document.getElementById(textareaId);
+    if (!el) return;
+    const val = el.value.trim();
+    const l = (state.lessons || []).find(x => x.id === lessonId);
+    if (!l) return;
+    l.homework = l.homework || {};
+    l.homework.studentText = val;
+    l.homework.submittedAt = new Date().toISOString();
+    window.save();
+    render();
+    if (fromModal) openStudentLessonBlock(lessonId);
+    toast('Ответ сохранён ✓');
+  };
+
   function renderMeshLessonCard(l) {
     const link = getLessonLink(l);
     const hwText = l.homework?.text || '';
     const status = hwText ? (l.homework?.status === 'done' ? 'done' : 'pending') : 'none';
     const statusLabel = status === 'done' ? 'Выполнено' : (status === 'pending' ? 'Ждет выполнения' : 'Не задано');
+    const isDone = l.homework?.status === 'done';
+    const studentText = l.homework?.studentText || '';
+    const submittedAt = l.homework?.submittedAt ? fmtDateTime(l.homework.submittedAt) : '';
 
     return `
       <div class="mesh-lesson-card" data-lesson-id="${esc(l.id)}">
@@ -3507,6 +3661,19 @@ init();
         <div class="mesh-block ${hwText ? (status === 'done' ? 'green' : 'amber') : ''}">
           <div class="mesh-block-label">Что задано</div>
           <div class="mesh-block-text">${hwText ? esc(hwText) : 'Домашнее задание не задано'}</div>
+          <label class="hw-done-check">
+            <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleStudentHwDone('${esc(l.id)}', this.checked, false)">
+            <span>Домашнее задание выполнено</span>
+          </label>
+        </div>
+
+        <div class="mesh-block" style="border-left-color:#6366f1;background:#f5f3ff">
+          <div class="mesh-block-label">Мой ответ / решение</div>
+          <textarea class="inp" id="stu-ans-${esc(l.id)}" rows="2" placeholder="Напишите ответ, решение или ссылку на выполненную работу..." style="margin-top:4px;background:#fff">${esc(studentText)}</textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap">
+            <span style="font-size:11.5px;color:#64748b">${submittedAt ? 'Отправлено: ' + submittedAt : 'Ответ ещё не отправлен'}</span>
+            <button class="btn sm primary" onclick="saveStudentAnswer('${esc(l.id)}', false)">Сохранить ответ</button>
+          </div>
         </div>
 
         <div class="mesh-block">
@@ -3540,6 +3707,9 @@ init();
     const hwText = l.homework?.text || '';
     const status = hwText ? (l.homework?.status === 'done' ? 'done' : 'pending') : 'none';
     const statusLabel = status === 'done' ? 'Выполнено' : (status === 'pending' ? 'Ждет выполнения' : 'Не задано');
+    const isDone = l.homework?.status === 'done';
+    const studentText = l.homework?.studentText || '';
+    const submittedAt = l.homework?.submittedAt ? fmtDateTime(l.homework.submittedAt) : '';
 
     const root = document.getElementById('modal-root');
     root.innerHTML = `
@@ -3568,6 +3738,19 @@ init();
           <div class="mesh-block ${hwText ? (status === 'done' ? 'green' : 'amber') : ''}">
             <div class="mesh-block-label">Что задано</div>
             <div class="mesh-block-text">${hwText ? esc(hwText) : 'Домашнее задание не задано'}</div>
+            <label class="hw-done-check">
+              <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleStudentHwDone('${esc(l.id)}', this.checked, true)">
+              <span>Домашнее задание выполнено</span>
+            </label>
+          </div>
+
+          <div class="mesh-block" style="border-left-color:#6366f1;background:#f5f3ff">
+            <div class="mesh-block-label">Мой ответ / решение</div>
+            <textarea class="inp" id="stu-ans-modal-${esc(l.id)}" rows="3" placeholder="Напишите ответ, решение или ссылку на выполненную работу..." style="margin-top:4px;background:#fff">${esc(studentText)}</textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap">
+              <span style="font-size:11.5px;color:#64748b">${submittedAt ? 'Отправлено: ' + submittedAt : 'Ответ ещё не отправлен'}</span>
+              <button class="btn sm primary" onclick="saveStudentAnswer('${esc(l.id)}', true)">Сохранить ответ</button>
+            </div>
           </div>
 
           <div class="mesh-block">
@@ -3591,20 +3774,189 @@ init();
     `;
   };
 
-  window.renderStudentShell = function () {
-    const stu = currentUser();
-    if (!stu) return;
-    const app = document.getElementById('app');
-    const lessons = getStudentLessons();
-    const tutor = (state.users || []).find(u => u.role === 'tutor');
-    const tab = state.studentPortalTab || 'schedule';
-
+  function renderStudentScheduleTab(lessons) {
     const filtered = lessons.filter(l => {
       if (studentSelectedDate && l.date !== studentSelectedDate) return false;
       if (studentFilter === 'hw') return !!(l.homework && l.homework.text);
       if (studentFilter === 'done') return !!(l.homework && l.homework.text && l.homework.status === 'done');
       return true;
     });
+    return `
+      <div class="student-section-head">
+        <h2>Занятия и домашние задания</h2>
+        <div class="student-filter-tabs">
+          <button class="${studentFilter === 'all' ? 'active' : ''}" onclick="setStudentFilter('all')">Все</button>
+          <button class="${studentFilter === 'hw' ? 'active' : ''}" onclick="setStudentFilter('hw')">С ДЗ</button>
+          <button class="${studentFilter === 'done' ? 'active' : ''}" onclick="setStudentFilter('done')">Выполненные</button>
+        </div>
+      </div>
+      ${studentSelectedDate ? `
+        <div style="margin-bottom:10px">
+          <button class="btn sm" onclick="studentSelectedDate='';render()">← Показать все даты</button>
+          <span style="margin-left:8px;font-size:13px;color:#475569">Выбрана дата: <b>${fmtDate(studentSelectedDate)}</b></span>
+        </div>
+      ` : ''}
+      ${filtered.length ? filtered.map(renderMeshLessonCard).join('') : `<div class="empty">Занятий пока нет</div>`}
+    `;
+  }
+
+  function renderStudentProgramsTab(programs) {
+    if (!programs.length) {
+      return `<div class="empty">Программы пока не назначены. Преподаватель скоро добавит.</div>`;
+    }
+    return `
+      <div class="student-section-head">
+        <h2>Мои программы обучения</h2>
+        <span class="student-muted">${programs.length} программ(ы)</span>
+      </div>
+      ${programs.map(p => {
+        const modules = p.modules || [];
+        const totalLessons = modules.reduce((s, m) => s + (m.lessons || []).length, 0);
+        const totalHours = modules.reduce((s, m) => s + (m.lessons || []).reduce((ss, l) => ss + (Number(l.hours) || 0), 0), 0);
+        return `
+          <div class="mesh-prog-card">
+            <div class="mesh-prog-head">
+              <div>
+                <h2>${esc(p.name || 'Программа')}</h2>
+                ${p.subject ? `<div class="student-muted" style="margin-top:4px">${esc(p.subject)}</div>` : ''}
+              </div>
+              <span class="mesh-pill subj">${modules.length} модулей · ${totalLessons} уроков · ${totalHours} ч</span>
+            </div>
+            ${p.description ? `<div class="mesh-prog-desc">${esc(p.description)}</div>` : ''}
+            ${modules.length ? modules.map((m, mi) => `
+              <div class="mesh-mod-block">
+                <h3 class="mesh-mod-title">Модуль ${mi + 1}: ${esc(m.title || 'Без названия')}</h3>
+                ${(m.lessons || []).length ? (m.lessons || []).map(l => `
+                  <div class="mesh-mod-lesson">
+                    <span class="dot">•</span>
+                    <span class="t">${esc(l.title || 'Урок')}</span>
+                    <span class="h">${Number(l.hours) || 0} ч</span>
+                    ${l.date ? `<span class="d">${fmtDate(l.date)}</span>` : ''}
+                  </div>
+                `).join('') : `<div class="student-muted">Уроков в модуле пока нет</div>`}
+              </div>
+            `).join('') : `<div class="student-muted">В программе пока нет модулей</div>`}
+          </div>
+        `;
+      }).join('')}
+    `;
+  }
+
+  function renderStudentResultsTab(results) {
+    if (!results.length) {
+      return `<div class="empty">Результатов пробных экзаменов пока нет. Преподаватель скоро добавит.</div>`;
+    }
+    const sorted = [...results].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    return `
+      <div class="student-section-head">
+        <h2>Результаты пробных экзаменов</h2>
+        <span class="student-muted">${sorted.length} пробник(ов)</span>
+      </div>
+      ${sorted.map(r => {
+        const rubrics = Array.isArray(r.rubrics) ? r.rubrics : [];
+        const sumEarned = rubrics.reduce((s, x) => s + (Number(x.earned) || 0), 0);
+        const sumMax = rubrics.reduce((s, x) => s + (Number(x.max) || 0), 0);
+        const earned = Number(r.totalEarned) || Number(r.score) || sumEarned;
+        const max = Number(r.totalMax) || Number(r.maxScore) || sumMax;
+        const pct = max > 0 ? Math.round(earned / max * 100) : 0;
+        return `
+          <div class="mesh-res-card">
+            <div class="mesh-res-head">
+              <div>
+                <h3 class="mesh-res-title">${esc(r.title || r.name || 'Пробный экзамен')}</h3>
+                <div class="mesh-res-sub">
+                  ${r.date ? fmtDate(r.date) : ''}${r.subject ? ' · ' + esc(r.subject) : ''}
+                </div>
+              </div>
+              ${max > 0 ? `
+                <div class="mesh-res-score">
+                  <div class="num">${earned} / ${max}</div>
+                  <div class="pct">${pct}%</div>
+                </div>
+              ` : ''}
+            </div>
+            ${rubrics.length ? `
+              <div style="margin-top:12px;border-top:1px solid #edf0f4;padding-top:12px">
+                <div class="mesh-block-label" style="margin-bottom:6px">Разбор по темам</div>
+                ${rubrics.map(rb => {
+                  const e = Number(rb.earned) || 0;
+                  const m = Number(rb.max) || 0;
+                  const p = m > 0 ? Math.round(e / m * 100) : 0;
+                  const color = p >= 80 ? '#16a34a' : (p >= 50 ? '#d97706' : '#dc2626');
+                  return `
+                    <div class="mesh-res-rubric-row">
+                      <div class="mesh-res-rubric-topic">${esc(rb.topic || rb.task || 'Задание')}</div>
+                      <div class="mesh-res-rubric-score" style="color:${color}">${e} / ${m}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+            ${r.notes ? `
+              <div class="mesh-block" style="margin-top:12px">
+                <div class="mesh-block-label">Комментарий преподавателя</div>
+                <div class="mesh-block-text">${esc(r.notes)}</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('')}
+    `;
+  }
+
+  function renderStudentBoardsTab(boards) {
+    if (!boards.length) {
+      return `<div class="empty">Досок пока нет. Преподаватель скоро добавит.</div>`;
+    }
+    return `
+      <div class="student-section-head">
+        <h2>Мои доски</h2>
+        <span class="student-muted">${boards.length} досок</span>
+      </div>
+      ${boards.map(b => `
+        <div class="mesh-board-card">
+          <div>
+            <div style="font-weight:600;color:#0f172a">${esc(b.name || b.title || 'Доска')}</div>
+            ${b.description ? `<div class="student-muted" style="margin-top:2px">${esc(b.description)}</div>` : ''}
+          </div>
+          ${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener" class="mesh-link-btn">Открыть</a>` : ''}
+        </div>
+      `).join('')}
+    `;
+  }
+
+  function renderStudentProfileTab(stu) {
+    const tutor = (state.users || []).find(u => u.role === 'tutor');
+    return `
+      <div class="student-card">
+        <h2 style="margin-bottom:14px">Мой профиль</h2>
+        <div class="student-profile-grid">
+          <div><small>Имя</small><b>${esc(stu.name)}</b></div>
+          <div><small>Логин (email)</small><b>${esc(stu.email)}</b></div>
+          <div><small>Предметы</small><b>${esc((stu.subjects || []).join(', ') || '—')}</b></div>
+          <div><small>Преподаватель</small><b>${esc(tutor?.name || '—')}</b></div>
+          <div><small>Цель занятий</small><b>${esc(stu.goal || '—')}</b></div>
+          <div><small>Способ связи</small><b>${esc(stu.contactMethod || '—')}</b></div>
+        </div>
+        <div class="student-muted" style="margin-top:16px;font-size:12.5px">
+          Логин и пароль ученика может изменить только преподаватель.
+        </div>
+      </div>
+    `;
+  }
+
+  window.renderStudentShell = function () {
+    const stu = currentUser();
+    if (!stu) return;
+    const app = document.getElementById('app');
+    const lessons = getStudentLessons();
+    const tutor = (state.users || []).find(u => u.role === 'tutor');
+    const validTabs = ['schedule', 'programs', 'results', 'boards', 'profile'];
+    let tab = state.studentPortalTab || 'schedule';
+    if (!validTabs.includes(tab)) tab = 'schedule';
+    const programs = (state.programs || []).filter(p => (p.studentIds || []).includes(stu.id));
+    const results = (state.results || []).filter(r => r && r.studentId === stu.id);
+    const boards = Array.isArray(stu.boardLinks) ? stu.boardLinks : [];
 
     const first = new Date(studentCalYear, studentCalMonth, 1);
     let startDow = first.getDay() - 1;
@@ -3634,6 +3986,8 @@ init();
         <div class="student-tabs">
           <button class="student-subject-tab ${tab === 'schedule' ? 'active' : ''}" onclick="state.studentPortalTab='schedule';render()">Расписание и ДЗ</button>
           <button class="student-subject-tab ${tab === 'programs' ? 'active' : ''}" onclick="state.studentPortalTab='programs';render()">Программы</button>
+          <button class="student-subject-tab ${tab === 'results' ? 'active' : ''}" onclick="state.studentPortalTab='results';render()">Результаты</button>
+          <button class="student-subject-tab ${tab === 'boards' ? 'active' : ''}" onclick="state.studentPortalTab='boards';render()">Доски</button>
           <button class="student-subject-tab ${tab === 'profile' ? 'active' : ''}" onclick="state.studentPortalTab='profile';render()">Профиль</button>
         </div>
       </div>
@@ -3645,13 +3999,11 @@ init();
             <div class="student-teacher-name">${esc(tutor?.name || 'Преподаватель')}</div>
             <div class="student-teacher-sub">${esc((stu.subjects || []).join(', ') || 'Химия / Биология')}</div>
           </div>
-
           <div class="student-card">
             <div class="student-card-heading">Моя цель</div>
             <div class="student-goal-value">${esc(stu.goal || 'Подготовка к экзамену')}</div>
             <div class="student-muted">Занятий всего: ${lessons.length}</div>
           </div>
-
           <div class="student-card student-notice-card">
             <div class="student-card-heading">Ближайшее занятие</div>
             ${lessons[0] ? `
@@ -3664,56 +4016,11 @@ init();
         </div>
 
         <div class="student-center-column">
-          ${tab === 'schedule' ? `
-            <div class="student-section-head">
-              <h2>Занятия и домашние задания</h2>
-              <div class="student-filter-tabs">
-                <button class="${studentFilter === 'all' ? 'active' : ''}" onclick="setStudentFilter('all')">Все</button>
-                <button class="${studentFilter === 'hw' ? 'active' : ''}" onclick="setStudentFilter('hw')">С ДЗ</button>
-                <button class="${studentFilter === 'done' ? 'active' : ''}" onclick="setStudentFilter('done')">Выполненные</button>
-              </div>
-            </div>
-            ${studentSelectedDate ? `
-              <div style="margin-bottom:10px">
-                <button class="btn sm" onclick="studentSelectedDate='';render()">← Показать все даты</button>
-                <span style="margin-left:8px;font-size:13px;color:#475569">Выбрана дата: <b>${fmtDate(studentSelectedDate)}</b></span>
-              </div>
-            ` : ''}
-            ${filtered.length ? filtered.map(renderMeshLessonCard).join('') : `<div class="empty">Занятий пока нет</div>`}
-          ` : ''}
-
-          ${tab === 'programs' ? `
-            <div class="student-card">
-              <h2>Мои программы обучения</h2>
-              ${(state.programs || []).filter(p => (p.studentIds || []).includes(stu.id)).map(p => `
-                <div class="student-program-module">
-                  <h3>${esc(p.name)}</h3>
-                  <div class="student-muted">${esc(p.description || '')}</div>
-                  ${(p.modules || []).map((m, mi) => `
-                    <div style="margin-top:10px;padding-left:10px;border-left:2px solid #e2e8f0">
-                      <b>Модуль ${mi + 1}: ${esc(m.title)}</b>
-                      ${(m.lessons || []).map(l => `<div class="student-muted">• ${esc(l.title)} (${l.hours} ч)</div>`).join('')}
-                    </div>
-                  `).join('')}
-                </div>
-              `).join('') || `<div class="empty">Программы пока не назначены</div>`}
-            </div>
-          ` : ''}
-
-          ${tab === 'profile' ? `
-            <div class="student-card">
-              <h2>Мой профиль</h2>
-              <div class="student-profile-grid">
-                <div><small>Имя</small><b>${esc(stu.name)}</b></div>
-                <div><small>Логин (email)</small><b>${esc(stu.email)}</b></div>
-                <div><small>Предметы</small><b>${esc((stu.subjects || []).join(', '))}</b></div>
-                <div><small>Преподаватель</small><b>${esc(tutor?.name || '—')}</b></div>
-              </div>
-              <div style="margin-top:16px">
-                <button class="btn" onclick="openAccountModal()">⚙️ Логин и пароль</button>
-              </div>
-            </div>
-          ` : ''}
+          ${tab === 'schedule' ? renderStudentScheduleTab(lessons) : ''}
+          ${tab === 'programs' ? renderStudentProgramsTab(programs) : ''}
+          ${tab === 'results' ? renderStudentResultsTab(results) : ''}
+          ${tab === 'boards' ? renderStudentBoardsTab(boards) : ''}
+          ${tab === 'profile' ? renderStudentProfileTab(stu) : ''}
         </div>
 
         <div class="student-calendar-column">
@@ -3732,11 +4039,7 @@ init();
                 const iso = `${studentCalYear}-${String(studentCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                 const hasLes = lessons.some(l => l.date === iso);
                 const isSel = studentSelectedDate === iso;
-                return `
-                  <button class="student-cal-day ${isSel ? 'selected' : ''}" onclick="selectStudentDate('${iso}')">
-                    ${d}${hasLes ? '<i></i>' : ''}
-                  </button>
-                `;
+                return `<button class="student-cal-day ${isSel ? 'selected' : ''}" onclick="selectStudentDate('${iso}')">${d}${hasLes ? '<i></i>' : ''}</button>`;
               }).join('')}
             </div>
             <div class="student-calendar-legend"><i></i> есть занятие</div>
@@ -3748,27 +4051,17 @@ init();
     ensurePasswordButton();
   };
 
-  window.setStudentFilter = function (f) {
-    studentFilter = f;
-    render();
-  };
-
-  window.selectStudentDate = function (iso) {
-    studentSelectedDate = (studentSelectedDate === iso) ? '' : iso;
-    render();
-  };
-
+  window.setStudentFilter = function (f) { studentFilter = f; render(); };
+  window.selectStudentDate = function (iso) { studentSelectedDate = (studentSelectedDate === iso) ? '' : iso; render(); };
   window.shiftStudentCal = function (delta) {
-    let m = studentCalMonth + delta;
-    let y = studentCalYear;
+    let m = studentCalMonth + delta, y = studentCalYear;
     if (m < 0) { m = 11; y--; }
     if (m > 11) { m = 0; y++; }
-    studentCalMonth = m;
-    studentCalYear = y;
+    studentCalMonth = m; studentCalYear = y;
     render();
   };
 
-  // ---------- 9. Старт ----------
+  // ---------- 10. Старт ----------
   let uiTimer = null;
   const observer = new MutationObserver(() => {
     if (isFixingLogin || uiTimer) return;
@@ -3797,7 +4090,7 @@ init();
     if (!document.hidden && getToken()) pullState();
   });
 
-  console.log('Cloudflare Auth+Sync + MESH Student + Link Only + Login Change + Demo Clean активны');
+  console.log('Cloudflare Auth+Sync + MESH Student + HW Done + Student Answer активны');
 })();
 </script>
 <!-- ============ КОНЕЦ БЛОКА ============ -->
