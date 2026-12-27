@@ -2978,17 +2978,15 @@ init();
 </style>
 </script>
 <!-- ============================================================
-     CLOUDFLARE AUTH + SYNC + MESH STUDENT + PROGRAMS IMPORT
-     + HW GRADING + MOCK CHART + HW RESULTS TAB (FULL)
+     FULL UPDATE: PROGRAMS WIZARD + DRAG&DROP + PROGRESS + ARCHIVE
+     + CONFLICTS + LESSON LINK + STATUS + SCALES + STUDENT SETTINGS
      ============================================================ -->
 <style id="mesh-student-styles">
-.mesh-lesson-card{
-  background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;
-  margin-bottom:14px;box-shadow:0 2px 8px rgba(27,48,82,.04);transition:.15s;
-}
+.mesh-lesson-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:0 2px 8px rgba(27,48,82,.04);transition:.15s}
 .mesh-lesson-card:hover{box-shadow:0 4px 14px rgba(27,48,82,.08);border-color:#cbd5e1}
+.mesh-lesson-card.conflict{border-color:#dc2626;box-shadow:0 0 0 1px #dc2626}
 .mesh-lesson-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.mesh-lesson-title{font-size:16px;font-weight:700;color:#1e293b;margin:0}
+.mesh-lesson-title{font-size:17px;font-weight:700;color:#1e293b;margin:0 0 8px}
 .mesh-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
 .mesh-pill.subj{background:#e0edff;color:#1d4ed8}
 .mesh-pill.trial{background:#dcfce7;color:#15803d}
@@ -2996,78 +2994,74 @@ init();
 .mesh-pill.status-pending{background:#fef3c7;color:#b45309}
 .mesh-pill.status-done{background:#dcfce7;color:#15803d}
 .mesh-pill.status-none{background:#f1f5f9;color:#64748b}
-.mesh-block{
-  background:#f8fafc;border-left:4px solid #1d4ed8;border-radius:10px;
-  padding:12px 15px;margin-top:10px;
-}
+.mesh-pill.status-cancel{background:#fee2e2;color:#b91c1c}
+.mesh-block{background:#f8fafc;border-left:4px solid #1d4ed8;border-radius:10px;padding:12px 15px;margin-top:10px}
 .mesh-block.green{border-left-color:#16a34a;background:#f0fdf4}
 .mesh-block.amber{border-left-color:#d97706;background:#fffbeb}
 .mesh-block.purple{border-left-color:#7c3aed;background:#f5f3ff}
 .mesh-block-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#64748b;font-weight:700;margin-bottom:4px}
 .mesh-block-text{font-size:14px;color:#0f172a;line-height:1.5;white-space:pre-wrap}
-.mesh-link-box{
-  margin-top:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;
-  padding:12px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-}
+.mesh-link-box{margin-top:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .mesh-link-url{font-size:12px;color:#475569;word-break:break-all;flex:1;min-width:180px}
-.mesh-link-btn{
-  display:inline-flex;align-items:center;gap:7px;background:#1d4ed8;color:#fff;
-  padding:9px 16px;border-radius:9px;font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap;
-}
+.mesh-link-btn{display:inline-flex;align-items:center;gap:7px;background:#1d4ed8;color:#fff;padding:9px 16px;border-radius:9px;font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap}
 .mesh-link-btn:hover{background:#1e40af}
-.mesh-modal-backdrop{
-  position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);
-  display:flex;align-items:center;justify-content:center;padding:20px;z-index:250;
-}
-.mesh-modal-box{
-  background:#fff;border-radius:18px;width:100%;max-width:680px;max-height:90vh;overflow:auto;
-  padding:26px;box-shadow:0 16px 40px rgba(15,23,42,.2);
-}
+.mesh-modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:250}
+.mesh-modal-box{background:#fff;border-radius:18px;width:100%;max-width:700px;max-height:90vh;overflow:auto;padding:26px;box-shadow:0 16px 40px rgba(15,23,42,.2)}
 .mesh-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
 .mesh-modal-head h2{font-size:20px;font-weight:700;color:#0f172a;margin:0}
-.mesh-modal-close{
-  width:32px;height:32px;border-radius:8px;border:none;background:#f1f5f9;color:#64748b;
-  font-size:18px;cursor:pointer;flex-shrink:0;
-}
+.mesh-modal-close{width:32px;height:32px;border-radius:8px;border:none;background:#f1f5f9;color:#64748b;font-size:18px;cursor:pointer;flex-shrink:0}
 .mesh-modal-close:hover{background:#e2e8f0;color:#0f172a}
-.mesh-prog-card{
-  background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:14px;
-  box-shadow:0 2px 8px rgba(27,48,82,.04);
-}
+.mesh-prog-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:0 2px 8px rgba(27,48,82,.04)}
 .mesh-prog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap}
 .mesh-prog-head h2{font-size:17px;font-weight:700;color:#0f172a;margin:0}
 .mesh-prog-desc{font-size:13px;color:#475569;line-height:1.5;margin-bottom:14px}
 .mesh-mod-block{border-top:1px solid #edf0f4;padding-top:14px;margin-top:14px}
 .mesh-mod-title{font-size:14px;font-weight:700;color:#0f172a;margin:0 0 8px 0}
-.mesh-mod-lesson{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;color:#475569}
-.mesh-mod-lesson .dot{color:#1d4ed8;flex-shrink:0}
+.mesh-mod-lesson{display:flex;align-items:center;gap:10px;padding:7px 10px;font-size:13px;color:#475569;border-radius:8px}
+.mesh-mod-lesson.done{background:#dcfce7;color:#166534}
 .mesh-mod-lesson .t{flex:1;min-width:0}
 .mesh-mod-lesson .h,.mesh-mod-lesson .d{color:#94a3b8;font-size:12px;white-space:nowrap}
-.mesh-res-card{
-  background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:14px;
-  box-shadow:0 2px 8px rgba(27,48,82,.04);
-}
+.mesh-mod-lesson.done .h,.mesh-mod-lesson.done .d{color:#15803d}
+.mesh-res-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:0 2px 8px rgba(27,48,82,.04)}
 .mesh-res-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.mesh-res-title{font-size:15px;font-weight:700;color:#0f172a;margin:0 0 4px 0}
+.mesh-res-title{font-size:15px;font-weight:700;color:#0f172a;margin:0 0 4px}
 .mesh-res-sub{font-size:12.5px;color:#64748b}
 .mesh-res-score{text-align:right}
 .mesh-res-score .num{font-size:22px;font-weight:700;color:#1d4ed8;line-height:1.1}
 .mesh-res-score .pct{font-size:12px;color:#64748b}
-.hw-done-check{
-  display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;
-  font-size:13.5px;font-weight:600;color:#0f172a;user-select:none;
-}
+.hw-done-check{display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;font-size:13.5px;font-weight:600;color:#0f172a;user-select:none}
 .hw-done-check input{width:18px;height:18px;accent-color:#16a34a;cursor:pointer}
 .rubric-table{width:100%;border-collapse:collapse;min-width:600px;background:#fff}
 .rubric-table th{background:#f1f5f9;font-size:12px;color:#64748b;font-weight:600;text-align:left;padding:9px 10px;border-bottom:1px solid #e2e8f0}
 .rubric-table td{padding:7px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle;font-size:13px}
 .rubric-table .inp{min-width:80px;padding:6px 8px}
 .exam-chart-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 2px 8px rgba(27,48,82,.04)}
-.exam-chart-wrap h3{margin:0 0 8px 0;font-size:15px;font-weight:700;color:#0f172a}
+.exam-chart-wrap h3{margin:0 0 8px;font-size:15px;font-weight:700;color:#0f172a}
 .exam-chart-svg{width:100%;height:auto;display:block}
-/* Скрываем неиспользуемые разделы */
 .nav-item[onclick*="go('homework')"]{display:none!important}
 .profile-tab[onclick*="setStudentTab('boards')"]{display:none!important}
+.cal-event.conflict{background:#fee2e2!important;border-left-color:#dc2626!important;color:#7f1d1d}
+.cal-event.cancelled{opacity:.55;text-decoration:line-through}
+.cal-day:has(.cal-event.conflict),.week-col:has(.cal-event.conflict){background:#fef2f2!important}
+.archive-badge{display:inline-block;font-size:10.5px;background:#f1f5f9;color:#64748b;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.prog-bar{height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:6px}
+.prog-fill{height:100%;border-radius:999px;transition:width .3s}
+.prog-mod-card{position:relative}
+.prog-mod-add{position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;background:#1d4ed8;color:#fff;border:none;font-size:16px;line-height:1;cursor:pointer;opacity:0;transition:.15s;box-shadow:0 2px 6px rgba(29,78,216,.35);z-index:2}
+.prog-mod-card:hover .prog-mod-add{opacity:1}
+.prog-lesson-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-left:10px;flex-wrap:wrap}
+.prog-lesson-row.dragging{opacity:.4}
+.prog-lesson-row input[type="text"]{flex:1;min-width:160px}
+.drag-handle{cursor:grab;color:#94a3b8;font-size:14px;user-select:none}
+.prog-mod-drop{min-height:36px;border-radius:10px;padding:4px 0}
+.prog-mod-drop.drag-over{background:#eff6ff;outline:2px dashed #1d4ed8;outline-offset:-2px}
+.wizard-steps{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.wiz-step{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;font-size:13px;color:#64748b}
+.wiz-step i{width:22px;height:22px;border-radius:50%;background:#f1f5f9;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:600}
+.wiz-step.active{border-color:#1d4ed8;background:#eff6ff;color:#1d4ed8;font-weight:600}
+.wiz-step.active i{background:#1d4ed8;color:#fff}
+.wiz-step.done i{background:#16a34a;color:#fff}
+.scale-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
 </style>
 
 <script>
@@ -3076,1841 +3070,964 @@ init();
   const TOKEN_KEY = 'sb_token';
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const genId = (p = 'id') => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  const fmtDate = iso => {
-    if (!iso) return '';
-    const p = String(iso).split('-');
-    return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : iso;
-  };
-  const fmtDateTime = iso => {
-    if (!iso) return '';
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return iso;
-    const dd = String(d.getDate()).padStart(2, '0');
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const yyyy = d.getFullYear();
-    const hh = String(d.getHours()).padStart(2, '0');
-    const min = String(d.getMinutes()).padStart(2, '0');
-    return `${dd}.${mm}.${yyyy} ${hh}:${min}`;
-  };
+  const genId = (p='id') => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  const fmtDate = iso => { if(!iso) return ''; const p=String(iso).split('-'); return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:iso; };
+  const fmtDateTime = iso => { if(!iso) return ''; const d=new Date(iso); if(isNaN(d)) return iso; const dd=String(d.getDate()).padStart(2,'0'),mm=String(d.getMonth()+1).padStart(2,'0'),yy=d.getFullYear(),hh=String(d.getHours()).padStart(2,'0'),mi=String(d.getMinutes()).padStart(2,'0'); return `${dd}.${mm}.${yy} ${hh}:${mi}`; };
+  const STATUS_LABELS = { planned:'Запланировано', done:'Проведено', cancelled_student:'Отменено (по инициативе ученика)', cancelled_tutor:'Отменено (по инициативе преподавателя)', cancelled_terminated:'Отменено (договор расторгнут)' };
+  const statusText = v => STATUS_LABELS[v] || STATUS_LABELS.planned;
 
-  function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
-  function setToken(t) { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); }
-
-  async function api(path, opts = {}) {
-    const token = getToken();
-    const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
-    if (token) headers['Authorization'] = 'Bearer ' + token;
-    const res = await fetch(API_BASE + path, Object.assign({}, opts, { headers }));
-    let data = null;
-    try { data = await res.json(); } catch (_) {}
-    if (!res.ok) throw new Error((data && data.error) ? data.error : ('HTTP ' + res.status));
+  function getToken(){ return localStorage.getItem(TOKEN_KEY) || ''; }
+  function setToken(t){ t ? localStorage.setItem(TOKEN_KEY,t) : localStorage.removeItem(TOKEN_KEY); }
+  async function api(path, opts={}){
+    const token=getToken();
+    const headers=Object.assign({'Content-Type':'application/json'}, opts.headers||{});
+    if(token) headers['Authorization']='Bearer '+token;
+    const res=await fetch(API_BASE+path, Object.assign({},opts,{headers}));
+    let data=null; try{ data=await res.json(); }catch(_){}
+    if(!res.ok) throw new Error((data&&data.error)?data.error:('HTTP '+res.status));
     return data;
   }
-
-  function toast(msg) {
-    const root = document.getElementById('toast-root');
-    if (!root) return;
-    root.innerHTML = `<div class="toast">${esc(msg)}</div>`;
-    setTimeout(() => { root.innerHTML = ''; }, 2600);
+  function toast(msg){
+    const root=document.getElementById('toast-root'); if(!root) return;
+    root.innerHTML=`<div class="toast">${esc(msg)}</div>`;
+    setTimeout(()=>{ root.innerHTML=''; }, 2600);
   }
 
-  let syncReady = false;
+  let syncReady=false;
 
-  function isDemoUser(u) {
-    if (!u) return false;
-    const id = String(u.id || '');
-    const email = String(u.email || '').toLowerCase().trim();
-    const name = String(u.name || '').toLowerCase().trim();
-    if (id === 'u_andrey' || id === 'u_elena') return true;
-    if (email === 'andrey@example.com' || email === 'elena@example.com') return true;
-    if (name === 'елена смирнова') return true;
-    if (name === 'андрей' && (
-      email === '' || email.includes('example.com') || email.includes('andrey') ||
-      (u.goal && String(u.goal).includes('ЕГЭ по химии'))
-    )) return true;
+  function isDemoUser(u){
+    if(!u) return false;
+    const id=String(u.id||''), email=String(u.email||'').toLowerCase().trim(), name=String(u.name||'').toLowerCase().trim();
+    if(id==='u_andrey'||id==='u_elena') return true;
+    if(email==='andrey@example.com'||email==='elena@example.com') return true;
+    if(name==='елена смирнова') return true;
+    if(name==='андрей' && (email===''||email.includes('example.com')||email.includes('andrey')||(u.goal&&String(u.goal).includes('ЕГЭ по химии')))) return true;
     return false;
   }
-
-  function cleanLocalDemo() {
-    const demoIds = new Set();
-    state.users = (state.users || []).filter(u => {
-      if (isDemoUser(u)) { demoIds.add(u.id); return false; }
-      return true;
-    });
-    if (demoIds.size) {
-      state.lessons = (state.lessons || []).filter(l => !demoIds.has(l.studentId));
-      state.programs = (state.programs || []).map(p => ({
-        ...p,
-        studentIds: (p.studentIds || []).filter(id => !demoIds.has(id))
-      }));
-      if (state.chats && typeof state.chats === 'object') {
-        for (const k of Object.keys(state.chats)) {
-          if (demoIds.has(k)) delete state.chats[k];
-        }
-      }
+  function cleanLocalDemo(){
+    const demoIds=new Set();
+    state.users=(state.users||[]).filter(u=>{ if(isDemoUser(u)){ demoIds.add(u.id); return false; } return true; });
+    if(demoIds.size){
+      state.lessons=(state.lessons||[]).filter(l=>!demoIds.has(l.studentId));
+      state.programs=(state.programs||[]).map(p=>({...p, studentIds:(p.studentIds||[]).filter(id=>!demoIds.has(id))}));
+      if(state.chats&&typeof state.chats==='object'){ for(const k of Object.keys(state.chats)) if(demoIds.has(k)) delete state.chats[k]; }
     }
     return demoIds.size;
   }
 
-  function getLessonLink(lesson) {
-    if (!lesson || !lesson.homework) return '';
-    if (lesson.homework.link && /^https?:\/\//i.test(lesson.homework.link.trim())) {
-      return lesson.homework.link.trim();
-    }
-    if (Array.isArray(lesson.homework.attachments)) {
-      const found = lesson.homework.attachments.find(a =>
-        a && a._isLink && a.url && /^https?:\/\//i.test(a.url.trim())
-      );
-      if (found) return found.url.trim();
-      const foundAny = lesson.homework.attachments.find(a =>
-        a && a.url && /^https?:\/\//i.test(a.url.trim())
-      );
-      if (foundAny) return foundAny.url.trim();
+  function getLessonLink(l){ return (l && l.link && /^https?:\/\//i.test(String(l.link).trim())) ? String(l.link).trim() : ''; }
+  function getHwLink(l){
+    if(!l||!l.homework) return '';
+    if(l.homework.link && /^https?:\/\//i.test(String(l.homework.link).trim())) return String(l.homework.link).trim();
+    if(Array.isArray(l.homework.attachments)){
+      const f=l.homework.attachments.find(a=>a&&a._isLink&&a.url&&/^https?:\/\//i.test(a.url.trim()));
+      if(f) return f.url.trim();
+      const f2=l.homework.attachments.find(a=>a&&a.url&&/^https?:\/\//i.test(a.url.trim()));
+      if(f2) return f2.url.trim();
     }
     return '';
   }
-
-  function applyLinkToLesson(lesson, linkVal) {
-    if (!lesson) return;
-    const clean = (linkVal || '').trim();
-    lesson.homework = lesson.homework || {};
-    lesson.homework.link = clean;
-    if (!Array.isArray(lesson.homework.attachments)) lesson.homework.attachments = [];
-    lesson.homework.attachments = lesson.homework.attachments.filter(a => !(a && a._isLink));
-    if (clean) {
-      lesson.homework.attachments.push({
-        id: 'link_' + lesson.id,
-        _isLink: true,
-        url: clean,
-        file_name: '🔗 Ссылка на материалы',
-        mime_type: 'text/uri-list'
-      });
-    }
+  function setHwLink(lesson, linkVal){
+    if(!lesson) return;
+    const clean=(linkVal||'').trim();
+    lesson.homework=lesson.homework||{};
+    lesson.homework.link=clean;
+    if(!Array.isArray(lesson.homework.attachments)) lesson.homework.attachments=[];
+    lesson.homework.attachments=lesson.homework.attachments.filter(a=>!(a&&a._isLink));
+    if(clean) lesson.homework.attachments.push({id:'link_'+lesson.id, _isLink:true, url:clean, file_name:'🔗 Ссылка на материалы', mime_type:'text/uri-list'});
   }
 
-  // ---------- 1. Экран входа ----------
-  let isFixingLogin = false;
-  function fixLoginUI() {
-    if (isFixingLogin) return;
-    isFixingLogin = true;
-    try {
-      const em = document.getElementById('login-email');
-      if (em) {
-        if (em.type !== 'text') em.type = 'text';
-        if (em.placeholder !== 'Введите логин') em.placeholder = 'Введите логин';
-        const lbl = em.previousElementSibling;
-        if (lbl && lbl.classList.contains('lbl') && lbl.textContent !== 'Логин') lbl.textContent = 'Логин';
+  /* ---------- 1. Экран входа ---------- */
+  let isFixingLogin=false;
+  function fixLoginUI(){
+    if(isFixingLogin) return; isFixingLogin=true;
+    try{
+      const em=document.getElementById('login-email');
+      if(em){
+        if(em.type!=='text') em.type='text';
+        if(em.placeholder!=='Введите логин') em.placeholder='Введите логин';
+        const lbl=em.previousElementSibling;
+        if(lbl&&lbl.classList.contains('lbl')&&lbl.textContent!=='Логин') lbl.textContent='Логин';
       }
-      const pwd = document.getElementById('login-password');
-      if (pwd && pwd.placeholder !== 'Введите пароль') pwd.placeholder = 'Введите пароль';
-      const sub = document.querySelector('.login-card .sub');
-      if (sub && sub.textContent !== 'Введите логин и пароль') sub.textContent = 'Введите логин и пароль';
-      document.querySelectorAll('.login-hint').forEach(el => {
-        if (/islam|@mail\.ru|tutor123|student123/i.test(el.textContent || '')) el.style.display = 'none';
-      });
-    } finally { isFixingLogin = false; }
+      const pwd=document.getElementById('login-password');
+      if(pwd&&pwd.placeholder!=='Введите пароль') pwd.placeholder='Введите пароль';
+      const sub=document.querySelector('.login-card .sub');
+      if(sub&&sub.textContent!=='Введите логин и пароль') sub.textContent='Введите логин и пароль';
+      document.querySelectorAll('.login-hint').forEach(el=>{ if(/islam|@mail\.ru|tutor123|student123/i.test(el.textContent||'')) el.style.display='none'; });
+    } finally { isFixingLogin=false; }
   }
 
-  // ---------- 2. Сохранение ----------
-  const _originalSave = save;
-  window.save = function () {
+  /* ---------- 2. Сохранение / загрузка ---------- */
+  const _originalSave=save;
+  window.save=function(){
     _originalSave();
-    if (!syncReady || !getToken()) return;
-    const payload = {
-      users: state.users || [],
-      programs: state.programs || [],
-      lessons: state.lessons || [],
-      settings: state.settings || { season: 'off' },
-      rubrics: state.rubrics || [],
-      results: state.results || [],
-      chats: state.chats || {}
-    };
-    api('/api/state', { method: 'PUT', body: JSON.stringify({ data: payload }) })
-      .catch(err => console.warn('Sync error:', err.message));
+    if(!syncReady||!getToken()) return;
+    const payload={ users:state.users||[], programs:state.programs||[], lessons:state.lessons||[], settings:state.settings||{season:'off'}, rubrics:state.rubrics||[], results:state.results||[], chats:state.chats||{} };
+    api('/api/state',{method:'PUT',body:JSON.stringify({data:payload})}).catch(err=>console.warn('Sync error:',err.message));
   };
 
-  // ---------- 3. Загрузка состояния ----------
-  async function pullState() {
-    if (!getToken()) {
-      syncReady = false;
-      state.currentUserId = null;
-      render();
-      fixLoginUI();
-      return;
-    }
-    try {
-      const sess = await api('/api/session');
-      if (!sess || !sess.ok || !sess.user) {
-        setToken('');
-        syncReady = false;
-        state.currentUserId = null;
-        render();
-        fixLoginUI();
-        return;
-      }
-      const res = await api('/api/state');
-      if (res && res.ok && res.data) {
-        const incoming = res.data;
-        const demoIds = new Set();
-        const demoList = (incoming.users || []).filter(isDemoUser);
-        demoList.forEach(u => { if (u && u.id) demoIds.add(u.id); });
-
-        if (sess.user.role === 'tutor') {
-          for (const du of demoList) {
-            if (du && du.id) {
-              api('/api/users/' + encodeURIComponent(du.id), { method: 'DELETE' }).catch(() => {});
-            }
-          }
-        }
-
-        state.users = (incoming.users || []).filter(u => !isDemoUser(u));
-        state.lessons = (incoming.lessons || []).filter(l => !demoIds.has(l.studentId));
-        state.programs = (incoming.programs || []).map(p => ({
-          ...p,
-          studentIds: (p.studentIds || []).filter(id => !demoIds.has(id))
-        }));
-        state.settings = incoming.settings || { season: 'off' };
-        state.rubrics = incoming.rubrics || [];
-        state.results = incoming.results || [];
-        state.chats = incoming.chats || {};
-        if (state.chats && typeof state.chats === 'object') {
-          for (const k of Object.keys(state.chats)) {
-            if (demoIds.has(k)) delete state.chats[k];
-          }
-        }
-        state.users.forEach(u => { if (u) delete u.password; });
-
-        const me = state.users.find(u => u.id === sess.user.id);
-        if (me) {
-          me.email = sess.user.email || me.email;
-          me.name = sess.user.name || me.name;
-          me.role = sess.user.role || me.role;
-        }
-
-        state.currentUserId = sess.user.id;
+  async function pullState(){
+    if(!getToken()){ syncReady=false; state.currentUserId=null; render(); fixLoginUI(); return; }
+    try{
+      const sess=await api('/api/session');
+      if(!sess||!sess.ok||!sess.user){ setToken(''); syncReady=false; state.currentUserId=null; render(); fixLoginUI(); return; }
+      const res=await api('/api/state');
+      if(res&&res.ok&&res.data){
+        const incoming=res.data;
+        const demoIds=new Set();
+        const demoList=(incoming.users||[]).filter(isDemoUser);
+        demoList.forEach(u=>{ if(u&&u.id) demoIds.add(u.id); });
+        if(sess.user.role==='tutor'){ for(const du of demoList) if(du&&du.id) api('/api/users/'+encodeURIComponent(du.id),{method:'DELETE'}).catch(()=>{}); }
+        state.users=(incoming.users||[]).filter(u=>!isDemoUser(u));
+        state.lessons=(incoming.lessons||[]).filter(l=>!demoIds.has(l.studentId));
+        state.programs=(incoming.programs||[]).map(p=>({...p, studentIds:(p.studentIds||[]).filter(id=>!demoIds.has(id))}));
+        state.settings=incoming.settings||{season:'off'};
+        if(!Array.isArray(state.settings.gradeScales)) state.settings.gradeScales=[];
+        state.rubrics=incoming.rubrics||[];
+        state.results=incoming.results||[];
+        state.chats=incoming.chats||{};
+        if(state.chats&&typeof state.chats==='object'){ for(const k of Object.keys(state.chats)) if(demoIds.has(k)) delete state.chats[k]; }
+        state.users.forEach(u=>{ if(u) delete u.password; });
+        const me=state.users.find(u=>u.id===sess.user.id);
+        if(me){ me.email=sess.user.email||me.email; me.name=sess.user.name||me.name; me.role=sess.user.role||me.role; }
+        state.currentUserId=sess.user.id;
         sessionStorage.setItem('currentUserId', sess.user.id);
-        _originalSave();
-        syncReady = true;
-
-        if (demoIds.size) window.save();
-      } else {
-        state.currentUserId = null;
-      }
-    } catch (e) {
-      console.warn('Pull error:', e.message);
-      state.currentUserId = null;
-    }
-    render();
-    fixLoginUI();
+        _originalSave(); syncReady=true;
+        if(demoIds.size) window.save();
+      } else state.currentUserId=null;
+    } catch(e){ console.warn('Pull error:',e.message); state.currentUserId=null; }
+    render(); fixLoginUI();
   }
 
-  // ---------- 4. Вход / выход ----------
-  window.doLogin = async function () {
-    const emailEl = document.getElementById('login-email');
-    const pwdEl = document.getElementById('login-password');
-    const errEl = document.getElementById('login-error');
-    const email = ((emailEl && emailEl.value) || '').trim().toLowerCase();
-    const password = (pwdEl && pwdEl.value) || '';
-    if (errEl) errEl.textContent = '';
-    if (!email || !password) { if (errEl) errEl.textContent = 'Введите логин и пароль'; return; }
-    try {
-      const res = await fetch(API_BASE + '/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) throw new Error(data.error || 'Неверный логин или пароль');
+  /* ---------- 3. Вход / выход ---------- */
+  window.doLogin=async function(){
+    const emailEl=document.getElementById('login-email'), pwdEl=document.getElementById('login-password'), errEl=document.getElementById('login-error');
+    const email=((emailEl&&emailEl.value)||'').trim().toLowerCase();
+    const password=(pwdEl&&pwdEl.value)||'';
+    if(errEl) errEl.textContent='';
+    if(!email||!password){ if(errEl) errEl.textContent='Введите логин и пароль'; return; }
+    try{
+      const res=await fetch(API_BASE+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok||!data.ok) throw new Error(data.error||'Неверный логин или пароль');
       setToken(data.token);
-      state.currentUserId = data.user.id;
+      state.currentUserId=data.user.id;
       sessionStorage.setItem('currentUserId', data.user.id);
-      if (data.user.role === 'tutor') state.page = 'calendar';
-      else state.studentPortalTab = 'schedule';
+      if(data.user.role==='tutor') state.page='calendar'; else state.studentPortalTab='schedule';
       await pullState();
-    } catch (e) {
-      if (errEl) errEl.textContent = e.message;
-    }
+    } catch(e){ if(errEl) errEl.textContent=e.message; }
+  };
+  window.logout=async function(){
+    try{ await api('/api/logout',{method:'POST'}); }catch(_){}
+    setToken(''); syncReady=false; state.currentUserId=null; state.studentPortalTab='schedule';
+    sessionStorage.removeItem('currentUserId'); render(); fixLoginUI();
   };
 
-  window.logout = async function () {
-    try { await api('/api/logout', { method: 'POST' }); } catch (_) {}
-    setToken('');
-    syncReady = false;
-    state.currentUserId = null;
-    state.studentPortalTab = 'schedule';
-    sessionStorage.removeItem('currentUserId');
-    render();
-    fixLoginUI();
+  /* ---------- 4. Аккаунт преподавателя ---------- */
+  function openAccountModal(){
+    const me=state.users.find(u=>u.id===state.currentUserId); if(!me||me.role!=='tutor') return;
+    const root=document.getElementById('modal-root');
+    root.innerHTML=`<div class="mesh-modal-backdrop" onclick="if(event.target===this)document.getElementById('modal-root').innerHTML=''">
+      <div class="mesh-modal-box" style="max-width:460px">
+        <div class="mesh-modal-head"><h2>Логин и пароль</h2><button class="mesh-modal-close" onclick="document.getElementById('modal-root').innerHTML=''">✕</button></div>
+        <label class="lbl">Логин (email)</label><input class="inp" id="acc-email" type="text" value="${esc(me.email||'')}">
+        <div style="margin-top:14px">
+          <label class="lbl">Старый пароль (можно не указывать)</label><input class="inp" id="pwd-old" type="password">
+          <label class="lbl" style="margin-top:10px">Новый пароль</label><input class="inp" id="pwd-new" type="password" placeholder="Минимум 6 символов">
+          <label class="lbl" style="margin-top:10px">Повторите новый пароль</label><input class="inp" id="pwd-new2" type="password">
+        </div>
+        <div id="acc-error" class="login-error"></div>
+        <div class="modal-actions"><button class="btn" onclick="document.getElementById('modal-root').innerHTML=''">Отмена</button><button class="btn primary" onclick="submitAccountChange()">Сохранить</button></div>
+      </div></div>`;
+  }
+  window.openAccountModal=openAccountModal; window.openPasswordModal=openAccountModal;
+  window.submitAccountChange=async function(){
+    const me=state.users.find(u=>u.id===state.currentUserId); if(!me||me.role!=='tutor') return;
+    const newEmail=(document.getElementById('acc-email').value||'').trim().toLowerCase();
+    const oldPwd=(document.getElementById('pwd-old').value||'').trim();
+    const newPwd=(document.getElementById('pwd-new').value||'').trim();
+    const newPwd2=(document.getElementById('pwd-new2').value||'').trim();
+    const errEl=document.getElementById('acc-error'); errEl.textContent='';
+    if(!newEmail||!newEmail.includes('@')){ errEl.textContent='Введите корректный логин'; return; }
+    if(newPwd||newPwd2){ if(newPwd.length<6){ errEl.textContent='Пароль слишком короткий'; return; } if(newPwd!==newPwd2){ errEl.textContent='Пароли не совпадают'; return; } }
+    try{
+      if(newEmail!==String(me.email||'').toLowerCase()){
+        await api('/api/users/'+encodeURIComponent(me.id),{method:'PUT',body:JSON.stringify({email:newEmail,name:me.name})});
+        me.email=newEmail;
+      }
+      if(newPwd){ await api('/api/change-password',{method:'POST',body:JSON.stringify({oldPassword:oldPwd,newPassword:newPwd})}); }
+      window.save(); document.getElementById('modal-root').innerHTML=''; toast('Аккаунт обновлён'); render();
+    } catch(e){ errEl.textContent=e.message; }
   };
+  function ensurePasswordButton(){
+    const top=document.querySelector('.topbar-right'); if(!top) return;
+    const user=state.users.find(u=>u.id===state.currentUserId);
+    if(!user||user.role!=='tutor') return;
+    if(document.getElementById('btn-change-pwd')) return;
+    const btn=document.createElement('button'); btn.id='btn-change-pwd'; btn.className='btn ghost sm'; btn.textContent='⚙️ Логин и пароль'; btn.onclick=openAccountModal;
+    const logoutBtn=[...top.querySelectorAll('button')].find(b=>/Выйти/i.test(b.textContent));
+    if(logoutBtn) top.insertBefore(btn,logoutBtn); else top.appendChild(btn);
+  }
 
-  // ---------- 5. Аккаунт (только преподаватель) ----------
-  function openAccountModal() {
-    const me = state.users.find(u => u.id === state.currentUserId);
-    if (!me || me.role !== 'tutor') return;
-    const root = document.getElementById('modal-root');
-    root.innerHTML = `
-      <div class="mesh-modal-backdrop" onclick="if(event.target===this)document.getElementById('modal-root').innerHTML=''">
-        <div class="mesh-modal-box" style="max-width:460px">
-          <div class="mesh-modal-head">
-            <h2>Логин и пароль</h2>
-            <button class="mesh-modal-close" onclick="document.getElementById('modal-root').innerHTML=''">✕</button>
-          </div>
-          <label class="lbl">Логин (email)</label>
-          <input class="inp" id="acc-email" type="text" value="${esc(me.email || '')}">
-          <div style="margin-top:14px">
-            <label class="lbl">Старый пароль (можно не указывать)</label>
-            <input class="inp" id="pwd-old" type="password">
-            <label class="lbl" style="margin-top:10px">Новый пароль</label>
-            <input class="inp" id="pwd-new" type="password" placeholder="Минимум 6 символов">
-            <label class="lbl" style="margin-top:10px">Повторите новый пароль</label>
-            <input class="inp" id="pwd-new2" type="password">
-          </div>
-          <div id="acc-error" class="login-error"></div>
-          <div class="modal-actions">
-            <button class="btn" onclick="document.getElementById('modal-root').innerHTML=''">Отмена</button>
-            <button class="btn primary" onclick="submitAccountChange()">Сохранить</button>
-          </div>
+  /* ---------- 5. Скрытие лишних разделов ---------- */
+  function cleanupNav(){
+    document.querySelectorAll('.sidebar .nav-item').forEach(btn=>{
+      const oc=btn.getAttribute('onclick')||'';
+      if(oc.includes("go('homework')")||/Домашние задания/i.test(btn.textContent||'')) btn.style.display='none';
+    });
+    document.querySelectorAll('.profile-tab').forEach(tab=>{
+      const oc=tab.getAttribute('onclick')||'';
+      if(oc.includes("'boards'")||/Доски/i.test(tab.textContent||'')) tab.style.display='none';
+    });
+  }
+
+  /* ---------- 6. Архив учеников ---------- */
+  window.deleteStudent=function(id){
+    const s=(state.users||[]).find(u=>u.id===id); if(!s) return;
+    if(!confirm('Перенести ученика в архив? Его можно будет вернуть.')) return;
+    s.archived=true; window.save(); render(); toast('Ученик перенесён в архив');
+  };
+  window.restoreStudent=function(id){
+    const s=(state.users||[]).find(u=>u.id===id); if(!s) return;
+    s.archived=false; window.save(); render(); toast('Ученик возвращён из архива');
+  };
+  window.viewStudentsList=function(){
+    const q=(state.studentSearch||'').trim().toLowerCase();
+    const all=(state.users||[]).filter(u=>u.role==='student');
+    const activeAll=all.filter(u=>!u.archived);
+    const archAll=all.filter(u=>u.archived);
+    const showArch=!!state.showArchive;
+    const base=showArch?archAll:activeAll;
+    const rows=base.filter(s=>!q||String(s.name||'').toLowerCase().includes(q)||String(s.email||'').toLowerCase().includes(q));
+    return `<div class="page-head"><div class="title-wrap"><h1>Ученики</h1></div>
+      <div class="actions"><button class="btn" onclick="openBulkStudentsModal()">+ Массовое добавление</button><button class="btn primary" onclick="openNewStudentModal()">+ Ученик</button></div></div>
+      <div class="cal-toolbar">
+        <div class="seg">
+          <button class="${!showArch?'active':''}" onclick="state.showArchive=false;render()">Активные (${activeAll.length})</button>
+          <button class="${showArch?'active':''}" onclick="state.showArchive=true;render()">Архив (${archAll.length})</button>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <input class="inp" style="width:210px" placeholder="🔍 Поиск" value="${esc(state.studentSearch||'')}" oninput="state.studentSearch=this.value;render();setTimeout(()=>{const e=document.querySelector('input[placeholder*=Поиск]');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},0)">
         </div>
       </div>
-    `;
-  }
-  window.openAccountModal = openAccountModal;
-  window.openPasswordModal = openAccountModal;
-
-  window.submitAccountChange = async function () {
-    const me = state.users.find(u => u.id === state.currentUserId);
-    if (!me || me.role !== 'tutor') return;
-    const newEmail = (document.getElementById('acc-email').value || '').trim().toLowerCase();
-    const oldPwd = (document.getElementById('pwd-old').value || '').trim();
-    const newPwd = (document.getElementById('pwd-new').value || '').trim();
-    const newPwd2 = (document.getElementById('pwd-new2').value || '').trim();
-    const errEl = document.getElementById('acc-error');
-    errEl.textContent = '';
-    if (!newEmail || !newEmail.includes('@')) { errEl.textContent = 'Введите корректный логин'; return; }
-    if (newPwd || newPwd2) {
-      if (newPwd.length < 6) { errEl.textContent = 'Пароль слишком короткий'; return; }
-      if (newPwd !== newPwd2) { errEl.textContent = 'Пароли не совпадают'; return; }
-    }
-    try {
-      if (newEmail !== String(me.email || '').toLowerCase()) {
-        await api('/api/users/' + encodeURIComponent(me.id), {
-          method: 'PUT',
-          body: JSON.stringify({ email: newEmail, name: me.name })
-        });
-        me.email = newEmail;
-      }
-      if (newPwd) {
-        await api('/api/change-password', {
-          method: 'POST',
-          body: JSON.stringify({ oldPassword: oldPwd, newPassword: newPwd })
-        });
-      }
-      window.save();
-      document.getElementById('modal-root').innerHTML = '';
-      toast('Аккаунт обновлён');
-      render();
-    } catch (e) { errEl.textContent = e.message; }
+      ${rows.length?`<div class="table-wrap"><table class="tbl"><thead><tr><th>Имя</th><th>Email</th><th>Ставка</th><th>Баланс</th><th>Комментарий</th><th style="width:150px"></th></tr></thead><tbody>
+        ${rows.map(s=>{ const bal=Number(s.balance)||0; return `<tr>
+          <td ${showArch?'':'style="cursor:pointer" onclick="openStudentCard(\''+s.id+'\')"'}>
+            <span class="st-dot" style="background:${s.color||'#22C55E'}"></span><b>${esc(s.name)}</b>${s.archived?'<span class="archive-badge">архив</span>':''}
+          </td>
+          <td>${esc(s.email||'')}</td><td>${(+s.rate||0).toFixed(2)} ₽</td><td>${bal.toFixed(2)} ₽</td><td>${esc(s.comment||'')}</td>
+          <td style="white-space:nowrap">${showArch?`<button class="btn sm primary" onclick="restoreStudent('${s.id}')">Вернуть</button>`:`<button class="btn sm" onclick="openStudentCard('${s.id}')">Открыть</button><button class="icon-btn danger" title="В архив" onclick="event.stopPropagation();deleteStudent('${s.id}')">🗑</button>`}</td>
+        </tr>`;}).join('')}
+        </tbody></table></div>`:`<div class="empty">${showArch?'Архив пуст':'Ученики не найдены'}</div>`}`;
   };
 
-  function ensurePasswordButton() {
-    const top = document.querySelector('.topbar-right');
-    if (!top) return;
-    const user = state.users.find(u => u.id === state.currentUserId);
-    if (!user || user.role !== 'tutor') return;
-    if (document.getElementById('btn-change-pwd')) return;
-    const btn = document.createElement('button');
-    btn.id = 'btn-change-pwd';
-    btn.className = 'btn ghost sm';
-    btn.textContent = '⚙️ Логин и пароль';
-    btn.onclick = openAccountModal;
-    const logoutBtn = [...top.querySelectorAll('button')].find(b => /Выйти/i.test(b.textContent));
-    if (logoutBtn) top.insertBefore(btn, logoutBtn);
-    else top.appendChild(btn);
-  }
-
-  function cleanupTutorNav() {
-    document.querySelectorAll('.sidebar .nav-item').forEach(btn => {
-      const onclick = btn.getAttribute('onclick') || '';
-      if (onclick.includes("go('homework')") || /Домашние задания/i.test(btn.textContent || '')) {
-        btn.style.display = 'none';
+  /* ---------- 7. Конфликты расписания ---------- */
+  function timeToMin(t){ if(!t) return 0; const [h,m]=String(t).split(':').map(Number); return (h||0)*60+(m||0); }
+  function computeConflicts(){
+    const set=new Set(); const by={};
+    (state.lessons||[]).forEach(l=>{ if(!l.date) return; (by[l.date]=by[l.date]||[]).push(l); });
+    Object.values(by).forEach(arr=>{
+      arr.sort((a,b)=>timeToMin(a.startTime)-timeToMin(b.startTime));
+      for(let i=1;i<arr.length;i++){
+        const p=arr[i-1], c=arr[i];
+        const pend=p.endTime?timeToMin(p.endTime):timeToMin(p.startTime)+60;
+        if(timeToMin(c.startTime)<pend){ set.add(p.id); set.add(c.id); }
       }
     });
-    document.querySelectorAll('.profile-tab').forEach(tab => {
-      const onclick = tab.getAttribute('onclick') || '';
-      if (onclick.includes("'boards'") || /Доски/i.test(tab.textContent || '')) {
-        tab.style.display = 'none';
-      }
-    });
+    return set;
   }
+  window.renderEventPill=function(l, expanded){
+    const s=state.users.find(u=>u.id===l.studentId);
+    const name=s?s.name:'Ученик';
+    const st=l.status||'planned';
+    let cls=l.type==='trial'?'trial':'regular';
+    if(window._conflicts&&window._conflicts.has(l.id)) cls+=' conflict';
+    if(String(st).startsWith('cancelled')) cls+=' cancelled';
+    const stShort=st==='done'?'✓ Проведено':st==='cancelled_student'?'Отменено (ученик)':st==='cancelled_tutor'?'Отменено (препод)':st==='cancelled_terminated'?'Отменено (расторгнут)':'';
+    return `<div class="cal-event ${cls}" draggable="true" data-lesson-id="${l.id}" onclick="event.stopPropagation();openLessonModalById('${l.id}')">
+      <span class="ev-time">${esc(l.startTime)} - ${esc(l.endTime)}</span>
+      <span class="ev-student">${esc(name)}${stShort?' · '+stShort:''}</span>
+      ${l.topic?`<span class="ev-topic">${esc(l.topic)}</span>`:''}
+      ${l.link?`<span class="ev-topic" style="color:#1d4ed8">🔗 ссылка</span>`:''}
+      ${expanded&&l.homework&&l.homework.text?`<span class="ev-topic" style="color:#64748B">ДЗ: ${esc(l.homework.text)}</span>`:''}
+    </div>`;
+  };
+  const _origMonth=window.renderMonthGrid;
+  window.renderMonthGrid=function(y,m){ window._conflicts=computeConflicts(); return _origMonth(y,m); };
+  const _origWeek=window.renderWeekGrid;
+  window.renderWeekGrid=function(y,m){ window._conflicts=computeConflicts(); return _origWeek(y,m); };
 
-  // ---------- 6. Удаление ученика синхронно с D1 ----------
-  if (typeof window.deleteStudent === 'function') {
-    const _origDeleteStudent = window.deleteStudent;
-    window.deleteStudent = function (id) {
-      _origDeleteStudent.call(this, id);
-      if (!state.users.some(u => u.id === id) && getToken()) {
-        api('/api/users/' + encodeURIComponent(id), { method: 'DELETE' }).catch(() => {});
-      }
-    };
-  }
-
-  // ---------- 7. Модалка занятия у преподавателя ----------
-  function injectTutorLinkField(existingLink, lessonObj) {
-    const hwText = document.getElementById('les-hw-text');
-    if (!hwText) { setTimeout(() => injectTutorLinkField(existingLink, lessonObj), 40); return; }
-
-    if (!document.getElementById('les-hw-link')) {
-      const wrap = document.createElement('div');
-      wrap.className = 'full';
-      wrap.id = 'les-hw-link-wrap';
-      wrap.innerHTML = `
-        <label class="lbl">Ссылка на материалы / ДЗ</label>
-        <input class="inp" id="les-hw-link" type="url" value="${esc(existingLink || '')}" placeholder="https://drive.google.com/...">
-      `;
-      const parentDiv = hwText.closest('div');
-      if (parentDiv && parentDiv.parentNode) parentDiv.parentNode.insertBefore(wrap, parentDiv.nextSibling);
-      else if (hwText.parentNode) hwText.parentNode.appendChild(wrap);
+  /* ---------- 8. Карточка занятия (преподаватель) ---------- */
+  function injectLessonEnhancements(lessonObj){
+    const modal=document.querySelector('#modal-root .modal'); if(!modal) return;
+    const hw=$('#les-hw-text');
+    if(hw&&hw.tagName==='INPUT'){
+      const ta=document.createElement('textarea'); ta.id='les-hw-text'; ta.className='inp'; ta.rows=3; ta.placeholder=hw.placeholder||'Домашнее задание'; ta.value=hw.value;
+      hw.parentNode.replaceChild(ta,hw);
     }
-
-    const fileInput = document.getElementById('les-hw-files');
-    if (fileInput && fileInput.parentElement) fileInput.parentElement.style.display = 'none';
-    const existingFiles = document.getElementById('les-hw-existing');
-    if (existingFiles && existingFiles.parentElement) existingFiles.parentElement.style.display = 'none';
-
-    document.querySelectorAll('.modal .full').forEach(el => {
-      if (/Ответ ученика/i.test(el.textContent || '')) {
-        const hw = (lessonObj && lessonObj.homework) ? lessonObj.homework : {};
-        const studentText = hw.studentText || '';
-        const status = hw.status === 'done' ? 'Выполнено' : (hw.text ? 'Ждет выполнения' : 'Не задано');
-        const submittedAt = hw.submittedAt ? fmtDateTime(hw.submittedAt) : '';
-        el.innerHTML = `
-          <label class="lbl">Ответ ученика и проверка ДЗ</label>
-          <div class="mesh-block" style="margin-top:0;border-left-color:${hw.status === 'done' ? '#16a34a' : '#d97706'};background:${hw.status === 'done' ? '#f0fdf4' : '#fffbeb'}">
-            <div class="mesh-block-label">Статус: ${status}${submittedAt ? ' · ' + submittedAt : ''}</div>
-            <div class="mesh-block-text">${studentText ? esc(studentText) : 'Ученик пока не написал ответ'}</div>
+    const topic=$('#les-topic');
+    if(topic&&!document.getElementById('les-link')){
+      const wrap=document.createElement('div'); wrap.className='full';
+      wrap.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label class="lbl">Ссылка на занятие</label><input class="inp" id="les-link" type="url" value="${esc((lessonObj&&lessonObj.link)||'')}" placeholder="https://..."></div>
+        <div><label class="lbl">Статус занятия</label><select class="inp" id="les-status">${Object.keys(STATUS_LABELS).map(v=>`<option value="${v}" ${((lessonObj&&lessonObj.status)||'planned')===v?'selected':''}>${statusText(v)}</option>`).join('')}</select></div>
+      </div>`;
+      const td=topic.closest('div.full')||topic.closest('div');
+      if(td&&td.parentNode) td.parentNode.insertBefore(wrap, td.nextSibling);
+    }
+    const hwTa=document.getElementById('les-hw-text');
+    if(hwTa&&!document.getElementById('les-hw-link')){
+      const wrap2=document.createElement('div'); wrap2.className='full';
+      const prevLink=lessonObj?getHwLink(lessonObj):'';
+      wrap2.innerHTML=`<label class="lbl">Ссылка на материалы / ДЗ</label><input class="inp" id="les-hw-link" type="url" value="${esc(prevLink||'')}" placeholder="https://drive.google.com/...">`;
+      const hd=hwTa.closest('div');
+      if(hd&&hd.parentNode) hd.parentNode.insertBefore(wrap2, hd.nextSibling);
+    }
+    const fi=$('#les-hw-files'); if(fi&&fi.parentElement) fi.parentElement.style.display='none';
+    const ef=$('#les-hw-existing'); if(ef&&ef.parentElement) ef.parentElement.style.display='none';
+    modal.querySelectorAll('.full').forEach(el=>{
+      if(/Ответ ученика/i.test(el.textContent||'')){
+        const hwObj=(lessonObj&&lessonObj.homework)?lessonObj.homework:{};
+        const st=hwObj.status==='done'?'Выполнено':(hwObj.text?'Ждет выполнения':'Не задано');
+        const sub=hwObj.submittedAt?fmtDateTime(hwObj.submittedAt):'';
+        el.innerHTML=`<label class="lbl">Ответ ученика и проверка ДЗ</label>
+          <div class="mesh-block" style="margin-top:0;border-left-color:${hwObj.status==='done'?'#16a34a':'#d97706'};background:${hwObj.status==='done'?'#f0fdf4':'#fffbeb'}">
+            <div class="mesh-block-label">Статус: ${st}${sub?' · '+sub:''}</div>
+            <div class="mesh-block-text">${hwObj.studentText?esc(hwObj.studentText):'Ученик пока не написал ответ'}</div>
           </div>
           <div style="display:grid;grid-template-columns:120px 1fr;gap:10px;margin-top:10px">
-            <div>
-              <label class="lbl">Оценка за ДЗ</label>
-              <input class="inp" id="les-hw-grade" value="${esc(hw.grade || '')}" placeholder="5 / 85">
-            </div>
-            <div>
-              <label class="lbl">Комментарий учителя</label>
-              <input class="inp" id="les-hw-grade-comment" value="${esc(hw.gradeComment || '')}" placeholder="Молодец, всё верно!">
-            </div>
-          </div>
-        `;
-        el.style.display = '';
+            <div><label class="lbl">Оценка за ДЗ</label><input class="inp" id="les-hw-grade" value="${esc(hwObj.grade||'')}" placeholder="5 / 85"></div>
+            <div><label class="lbl">Комментарий учителя</label><input class="inp" id="les-hw-grade-comment" value="${esc(hwObj.gradeComment||'')}" placeholder="Молодец!"></div>
+          </div>`;
+        el.style.display='';
       }
     });
+    const sel=$('#les-student');
+    if(sel){ [...sel.options].forEach(o=>{ const u=(state.users||[]).find(x=>x.id===o.value); if(u&&u.archived) o.remove(); }); if(!sel.value&&sel.options.length) sel.value=sel.options[0].value; }
   }
+  const _origOpenLesson=window.openLessonModal;
+  window.openLessonModal=function(preset,defType){
+    const isObj=preset&&typeof preset==='object';
+    const res=_origOpenLesson.call(this,preset,defType);
+    setTimeout(()=>injectLessonEnhancements(isObj?preset:null),0);
+    return res;
+  };
+  const _origSaveLesson=window.saveLessonFromModal;
+  window.saveLessonFromModal=async function(id,isNew){
+    const linkVal=($('#les-link')?.value||'').trim();
+    const statusVal=$('#les-status')?.value||'planned';
+    const hwLinkVal=($('#les-hw-link')?.value||'').trim();
+    const gradeVal=($('#les-hw-grade')?.value||'').trim();
+    const gradeComment=($('#les-hw-grade-comment')?.value||'').trim();
+    const prev=(state.lessons||[]).find(l=>l.id===id);
+    if(prev){
+      if(hwLinkVal) setHwLink(prev,hwLinkVal);
+      if(gradeVal||gradeComment){ prev.homework=prev.homework||{}; prev.homework.grade=gradeVal; prev.homework.gradeComment=gradeComment; prev.homework.gradedAt=new Date().toISOString(); }
+    }
+    const fi=$('#les-hw-files'); if(fi) fi.value='';
+    await _origSaveLesson.call(this,id,isNew);
+    const saved=(state.lessons||[]).find(l=>l.id===id);
+    if(saved){
+      saved.link=linkVal; saved.status=statusVal;
+      if(hwLinkVal) setHwLink(saved,hwLinkVal);
+      saved.homework=saved.homework||{};
+      saved.homework.grade=gradeVal; saved.homework.gradeComment=gradeComment;
+      if(gradeVal||gradeComment) saved.homework.gradedAt=new Date().toISOString();
+      if(typeof window.save==='function') window.save();
+      render();
+      if(state.page==='calendar'&&typeof bindCalendarDnD==='function') bindCalendarDnD();
+    }
+  };
 
-  if (typeof window.openLessonModal === 'function') {
-    const _origOpenLesson = window.openLessonModal;
-    window.openLessonModal = function (preset, defType) {
-      let existingLink = '';
-      let lessonObj = null;
-      if (preset && typeof preset === 'object') {
-        existingLink = getLessonLink(preset);
-        lessonObj = preset;
-      }
-      const res = _origOpenLesson.call(this, preset, defType);
-      setTimeout(() => injectTutorLinkField(existingLink, lessonObj), 0);
-      return res;
-    };
-  }
-
-  if (typeof window.saveLessonFromModal === 'function') {
-    const _origSaveLesson = window.saveLessonFromModal;
-    window.saveLessonFromModal = async function (id, isNew) {
-      const linkEl = document.getElementById('les-hw-link');
-      const linkVal = linkEl ? linkEl.value.trim() : '';
-      const gradeEl = document.getElementById('les-hw-grade');
-      const gradeVal = gradeEl ? gradeEl.value.trim() : '';
-      const commentEl = document.getElementById('les-hw-grade-comment');
-      const commentVal = commentEl ? commentEl.value.trim() : '';
-
-      const prev = (state.lessons || []).find(l => l.id === id);
-      if (prev) {
-        applyLinkToLesson(prev, linkVal);
-        if (gradeVal || commentVal) {
-          prev.homework = prev.homework || {};
-          prev.homework.grade = gradeVal;
-          prev.homework.gradeComment = commentVal;
-          prev.homework.gradedAt = new Date().toISOString();
-        }
-      }
-      const fileInput = document.getElementById('les-hw-files');
-      if (fileInput) fileInput.value = '';
-      await _origSaveLesson.call(this, id, isNew);
-      const saved = (state.lessons || []).find(l => l.id === id);
-      if (saved) {
-        applyLinkToLesson(saved, linkVal);
-        saved.homework = saved.homework || {};
-        saved.homework.grade = gradeVal;
-        saved.homework.gradeComment = commentVal;
-        if (gradeVal || commentVal) saved.homework.gradedAt = new Date().toISOString();
-        if (typeof window.save === 'function') window.save();
-        render();
-        if (state.page === 'calendar' && typeof bindCalendarDnD === 'function') bindCalendarDnD();
-      }
-    };
-  }
-
-  // ---------- 8. Вкладка «Занятия» ученика у преподавателя (с оценкой) ----------
-  window.renderStudentLessonsTab = function (s) {
-    const list = state.lessons
-      .filter(l => l.studentId === s.id)
-      .sort((a, b) => (b.date + b.startTime).localeCompare(a.date + a.startTime));
-
-    const totalHw = list.filter(l => l.homework && l.homework.text).length;
-    const doneHw = list.filter(l => l.homework && l.homework.text && l.homework.status === 'done').length;
-    const lastLesson = list[0];
-
-    return `
-      <div class="profile-grid">
-        <div>
-          ${list.length === 0 ? '<div class="empty">У ученика пока нет занятий</div>' : list.map(l => {
-            const hw = l.homework || {};
-            const gradedAt = hw.gradedAt ? fmtDateTime(hw.gradedAt) : '';
-            return `
-            <div class="panel" style="margin-bottom:12px">
-              <div style="font-size:15px;font-weight:700;margin-bottom:8px">Занятие: ${fmtDate(l.date)} <span style="font-weight:400;color:var(--muted);font-size:13px">· ${esc(l.startTime)}-${esc(l.endTime)}</span></div>
-              <div style="font-size:13.5px;margin-bottom:4px"><span style="color:var(--muted)">Тема(-ы):</span> ${esc(l.topic || '—')}</div>
-              <div style="font-size:13.5px;margin-bottom:4px"><span style="color:var(--muted)">Заметки по занятию:</span> ${esc(l.notes || '—')}</div>
-              <div style="font-size:13.5px;margin-bottom:10px">
-                <span style="color:var(--muted)">Статус ДЗ:</span>
-                <span class="status-pill">${hw.text ? (hw.status === 'done' ? 'Выполнено' : 'Ждет выполнения') : 'Не задано'}</span>
-                ${hw.text ? `<span style="margin-left:8px;color:#475569">${esc(hw.text)}</span>` : ''}
-              </div>
-              ${hw.studentText ? `
-                <div style="margin-top:8px;padding:10px 12px;background:#f0fdf4;border-left:3px solid #16a34a;border-radius:8px;font-size:13px">
-                  <div style="font-size:11px;text-transform:uppercase;color:#15803d;font-weight:700;margin-bottom:4px">Ответ ученика</div>
-                  <div style="white-space:pre-wrap">${esc(hw.studentText)}</div>
-                  ${hw.submittedAt ? `<div style="font-size:11px;color:#64748b;margin-top:4px">Отправлено: ${fmtDateTime(hw.submittedAt)}</div>` : ''}
-                </div>
-              ` : ''}
-              <div class="form-grid" style="margin-top:10px">
-                <div>
-                  <label class="lbl">Оценка преподавателя</label>
-                  <input class="inp" id="grade-tab-${esc(l.id)}" value="${esc(hw.grade || '')}" placeholder="5 или 80%">
-                </div>
-                <div>
-                  <label class="lbl">Комментарий к оценке</label>
-                  <input class="inp" id="grade-comment-tab-${esc(l.id)}" value="${esc(hw.gradeComment || '')}" placeholder="Комментарий">
-                </div>
-                <div class="full" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-                  <span style="font-size:12px;color:#64748b">${gradedAt ? 'Оценено: ' + gradedAt : 'Ещё не оценено'}</span>
-                  <button class="btn primary sm" onclick="saveTutorGrade('${esc(l.id)}','tab')">Сохранить оценку</button>
-                </div>
-              </div>
-              <div style="text-align:right;margin-top:8px">
-                <button class="btn ghost sm" onclick="openLessonModalById('${l.id}')">Детали ›</button>
-              </div>
-            </div>`;
-          }).join('')}
-        </div>
-        <div>
-          <div class="panel">
-            <h2 class="panel-title">Статистика домашнего задания</h2>
-            <div style="font-size:13.5px;color:var(--blue);font-weight:600;margin-bottom:4px">
-              Задано ${totalHw}/${totalHw} или ${totalHw ? 100 : 0}% (+ 0 доп. ДЗ)
-            </div>
-            <div style="font-size:13.5px;color:var(--blue);font-weight:600">
-              Выполнено ${doneHw}/${totalHw} или ${totalHw ? Math.round(doneHw / totalHw * 100) : 0}%
+  /* ---------- 9. Вкладка «Занятия» у ученика (преподаватель) ---------- */
+  window.renderStudentLessonsTab=function(s){
+    const list=(state.lessons||[]).filter(l=>l.studentId===s.id).sort((a,b)=>(b.date+b.startTime).localeCompare(a.date+a.startTime));
+    const totalHw=list.filter(l=>l.homework&&l.homework.text).length;
+    const doneHw=list.filter(l=>l.homework&&l.homework.text&&l.homework.status==='done').length;
+    const last=list[0];
+    return `<div class="profile-grid"><div>
+      ${list.length?list.map(l=>{ const hw=l.homework||{}; const st=l.status||'planned'; const graded=hw.gradedAt?fmtDateTime(hw.gradedAt):''; return `
+        <div class="panel" style="margin-bottom:12px">
+          <div style="font-size:15px;font-weight:700;margin-bottom:8px">Занятие: ${fmtDate(l.date)} <span style="font-weight:400;color:var(--muted);font-size:13px">· ${esc(l.startTime)}-${esc(l.endTime)}</span></div>
+          <div style="font-size:13px;margin-bottom:4px"><span style="color:var(--muted)">Статус:</span> <span class="status-pill">${esc(statusText(st))}</span></div>
+          <div style="font-size:13.5px;margin-bottom:4px"><span style="color:var(--muted)">Тема(-ы):</span> ${esc(l.topic||'—')}</div>
+          ${l.link?`<div style="font-size:13px;margin-bottom:4px"><span style="color:var(--muted)">Ссылка на занятие:</span> <a href="${esc(l.link)}" target="_blank" rel="noopener" style="color:#1d4ed8">${esc(l.link)}</a></div>`:''}
+          <div style="font-size:13.5px;margin-bottom:4px"><span style="color:var(--muted)">Заметки:</span> ${esc(l.notes||'—')}</div>
+          <div style="font-size:13.5px;margin-bottom:10px"><span style="color:var(--muted)">Статус ДЗ:</span> <span class="status-pill">${hw.text?(hw.status==='done'?'Выполнено':'Ждет выполнения'):'Не задано'}</span> ${hw.text?`<span style="margin-left:8px;color:#475569">${esc(hw.text)}</span>`:''}</div>
+          ${hw.studentText?`<div style="margin-top:8px;padding:10px 12px;background:#f0fdf4;border-left:3px solid #16a34a;border-radius:8px;font-size:13px"><div style="font-size:11px;text-transform:uppercase;color:#15803d;font-weight:700;margin-bottom:4px">Ответ ученика</div><div style="white-space:pre-wrap">${esc(hw.studentText)}</div>${hw.submittedAt?`<div style="font-size:11px;color:#64748b;margin-top:4px">Отправлено: ${fmtDateTime(hw.submittedAt)}</div>`:''}</div>`:''}
+          <div class="form-grid" style="margin-top:10px">
+            <div><label class="lbl">Оценка преподавателя</label><input class="inp" id="grade-tab-${esc(l.id)}" value="${esc(hw.grade||'')}" placeholder="5 или 80%"></div>
+            <div><label class="lbl">Комментарий к оценке</label><input class="inp" id="grade-comment-tab-${esc(l.id)}" value="${esc(hw.gradeComment||'')}" placeholder="Комментарий"></div>
+            <div class="full" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-size:12px;color:#64748b">${graded?'Оценено: '+graded:'Ещё не оценено'}</span>
+              <button class="btn primary sm" onclick="saveTutorGrade('${esc(l.id)}','tab')">Сохранить оценку</button>
             </div>
           </div>
-          <div class="panel" style="background:var(--blue-soft);border-color:#DBEAFE">
-            <div style="font-size:13px;line-height:1.5">
-              Домашнее задание на последнее занятие ${lastLesson ? `(${fmtDate(lastLesson.date)})` : ''}:
-              <b>${lastLesson?.homework?.text ? (lastLesson.homework.status === 'done' ? 'Выполнено' : 'Ждет выполнения') : 'Не задано'}</b>
-            </div>
-          </div>
+          <div style="text-align:right;margin-top:8px"><button class="btn ghost sm" onclick="openLessonModalById('${l.id}')">Детали ›</button></div>
+        </div>`;}).join(''):'<div class="empty">У ученика пока нет занятий</div>'}
+      </div><div>
+        <div class="panel"><h2 class="panel-title">Статистика домашнего задания</h2>
+          <div style="font-size:13.5px;color:var(--blue);font-weight:600;margin-bottom:4px">Задано ${totalHw}/${totalHw} или ${totalHw?100:0}%</div>
+          <div style="font-size:13.5px;color:var(--blue);font-weight:600">Выполнено ${doneHw}/${totalHw} или ${totalHw?Math.round(doneHw/totalHw*100):0}%</div>
         </div>
+        <div class="panel" style="background:var(--blue-soft);border-color:#DBEAFE"><div style="font-size:13px;line-height:1.5">ДЗ на последнее занятие ${last?`(${fmtDate(last.date)})`:''}: <b>${last?.homework?.text?(last.homework.status==='done'?'Выполнено':'Ждет выполнения'):'Не задано'}</b></div></div>
+      </div></div>`;
+  };
+  window.saveTutorGrade=function(lessonId,source){
+    const l=(state.lessons||[]).find(x=>x.id===lessonId); if(!l) return;
+    const isModal=source==='modal';
+    const gEl=document.getElementById((isModal?'les-hw-grade':'grade-tab-')+lessonId);
+    const cEl=document.getElementById((isModal?'les-hw-grade-comment':'grade-comment-tab-')+lessonId);
+    l.homework=l.homework||{};
+    l.homework.grade=gEl?gEl.value.trim():(l.homework.grade||'');
+    l.homework.gradeComment=cEl?cEl.value.trim():(l.homework.gradeComment||'');
+    l.homework.gradedAt=new Date().toISOString();
+    if(!l.homework.status||l.homework.status==='pending') l.homework.status='done';
+    window.save(); render(); toast('Оценка сохранена ✓');
+  };
+
+  /* ---------- 10. Программы: мастер 1-2-3 + drag&drop + прогресс ---------- */
+  function isTopicDone(topic, program, studentId){
+    const t=String(topic||'').trim().toLowerCase(); if(!t) return false;
+    const ids=studentId?[studentId]:(program.studentIds||[]);
+    return (state.lessons||[]).some(l=>ids.includes(l.studentId)&&(l.status==='done')&&String(l.topic||'').trim().toLowerCase()===t);
+  }
+  function programStats(program, studentId){
+    let total=0,done=0;
+    (program.modules||[]).forEach(m=>(m.lessons||[]).forEach(les=>{ total++; if(isTopicDone(les.title,program,studentId)) done++; }));
+    return {total,done,pct:total?Math.round(done/total*100):0};
+  }
+  function progressColor(pct){ return pct>=70?'#16a34a':(pct>=40?'#d97706':'#dc2626'); }
+
+  function syncProgramDraftFields(){
+    if(!state.draft) return;
+    const n=document.getElementById('pe-name'); if(n) state.draft.name=n.value.trim();
+    const s=document.getElementById('pe-subject'); if(s) state.draft.subject=s.value;
+    const d=document.getElementById('pe-desc'); if(d) state.draft.description=d.value.trim();
+  }
+  window.programWizardNext=function(){ syncProgramDraftFields(); state.programStep=Math.min(3,(state.programStep||1)+1); render(); };
+  window.programWizardBack=function(){ syncProgramDraftFields(); state.programStep=Math.max(1,(state.programStep||1)-1); render(); };
+
+  function renderStepModules(d){
+    const mods=d.modules||[];
+    return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <div class="sub">Перетаскивайте темы между разделами. Наведите на раздел — сверху появится «+» для добавления раздела выше.</div>
+      <div style="display:flex;gap:8px"><button class="btn sm" onclick="openProgramBulkModal('append')">📋 Вставить из Word / Excel</button><button class="btn sm primary" onclick="addProgramModule()">+ Добавить раздел</button></div>
+    </div>
+    ${mods.map((m,mi)=>`<div class="prog-mod-card mesh-prog-card">
+      <button class="prog-mod-add" title="Добавить раздел выше" onclick="addProgramModuleAt(${mi})">+</button>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <input class="inp" type="text" value="${esc(m.title||'')}" placeholder="Название раздела" oninput="updateDraftModule(${mi},'title',this.value)" style="font-weight:700">
+        <button class="icon-btn danger" title="Удалить раздел" onclick="removeDraftModule(${mi})">✕</button>
       </div>
-    `;
+      <div class="prog-mod-drop" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="onProgDrop(event,${mi})">
+        ${(m.lessons||[]).map((l,li)=>`<div class="prog-lesson-row" draggable="true" ondragstart="onProgDragStart(event,${mi},${li})" ondragend="this.classList.remove('dragging')">
+          <span class="drag-handle">⋮⋮</span>
+          <input class="inp" type="text" value="${esc(l.title||'')}" placeholder="Тема урока" oninput="updateDraftLesson(${mi},${li},'title',this.value)">
+          <input class="inp" type="number" min="0" step="0.5" value="${Number(l.hours)||0}" title="Часы" oninput="updateDraftLesson(${mi},${li},'hours',this.value)" style="width:70px;text-align:center">
+          <input class="inp" type="date" value="${esc(l.date||'')}" title="Дата" oninput="updateDraftLesson(${mi},${li},'date',this.value)" style="width:140px">
+          <button class="icon-btn danger" onclick="removeDraftLesson(${mi},${li})">✕</button>
+        </div>`).join('')||`<div class="sub" style="padding:8px 0">Перетащите сюда темы или добавьте новые</div>`}
+      </div>
+      <button class="btn sm" style="margin-top:6px" onclick="addDraftLesson(${mi})">+ Тема</button>
+    </div>`).join('')||`<div class="empty">Пока нет разделов. Нажмите «+ Добавить раздел» или «Вставить из Word / Excel».</div>`}`;
+  }
+  let _dragLesson=null;
+  window.onProgDragStart=function(ev,mi,li){ _dragLesson={mi,li}; ev.dataTransfer.effectAllowed='move'; ev.dataTransfer.setData('text/plain','x'); ev.currentTarget.classList.add('dragging'); };
+  window.onProgDrop=function(ev,targetMi){
+    ev.preventDefault(); ev.currentTarget.classList.remove('drag-over');
+    if(!_dragLesson||!state.draft) return;
+    const {mi,li}=_dragLesson; _dragLesson=null;
+    const src=state.draft.modules[mi]; if(!src) return;
+    const [les]=src.lessons.splice(li,1); if(!les) return;
+    const tgt=state.draft.modules[targetMi]; if(!tgt){ src.lessons.splice(li,0,les); return; }
+    tgt.lessons.push(les); syncProgramDraftFields(); render();
+  };
+  window.addProgramModuleAt=function(idx){
+    if(!state.draft) return; state.draft.modules=state.draft.modules||[];
+    syncProgramDraftFields(); state.draft.modules.splice(idx,0,{id:genId('mod'),title:'',lessons:[]}); render();
+  };
+  window.addProgramModule=function(){ if(!state.draft) return; state.draft.modules=state.draft.modules||[]; syncProgramDraftFields(); state.draft.modules.push({id:genId('mod'),title:'',lessons:[]}); render(); };
+  window.removeDraftModule=function(mi){ if(!state.draft) return; syncProgramDraftFields(); state.draft.modules.splice(mi,1); render(); };
+  window.addDraftLesson=function(mi){ if(!state.draft) return; syncProgramDraftFields(); state.draft.modules[mi].lessons=state.draft.modules[mi].lessons||[]; state.draft.modules[mi].lessons.push({id:genId('les'),title:'',hours:1,date:''}); render(); };
+  window.removeDraftLesson=function(mi,li){ if(!state.draft) return; syncProgramDraftFields(); state.draft.modules[mi].lessons.splice(li,1); render(); };
+  window.updateDraftModule=function(mi,f,v){ state.draft.modules[mi][f]=v; };
+  window.updateDraftLesson=function(mi,li,f,v){ state.draft.modules[mi].lessons[li][f]=f==='hours'?(parseFloat(v)||0):v; };
+
+  function renderStepStudents(d){
+    const students=(state.users||[]).filter(u=>u.role==='student'&&!u.archived);
+    const ids=d.studentIds||[];
+    return `<div class="panel"><div class="sec-title">Кому назначена программа</div>
+      ${students.map(s=>`<label style="display:flex;gap:8px;align-items:center;padding:6px 0;cursor:pointer"><input type="checkbox" ${ids.includes(s.id)?'checked':''} onchange="toggleDraftStudent('${esc(s.id)}',this.checked)"> <b>${esc(s.name)}</b> <span class="sub">${esc(s.email||'')}</span></label>`).join('')||`<div class="empty">Нет активных учеников</div>`}
+    </div>`;
+  }
+  window.toggleDraftStudent=function(id,on){ if(!state.draft) return; state.draft.studentIds=state.draft.studentIds||[]; if(on){ if(!state.draft.studentIds.includes(id)) state.draft.studentIds.push(id); } else state.draft.studentIds=state.draft.studentIds.filter(x=>x!==id); };
+
+  window.renderProgramEditor=function(){
+    const d=state.draft; if(!d) return '';
+    const step=state.programStep||1;
+    const head=`<div class="page-head"><div class="title-wrap"><h1>${esc(d.name||'Редактор программы')}</h1><div class="sub">Шаг ${step} из 3</div></div>
+      <div class="actions"><button class="btn" onclick="syncProgramDraftFields();state.programView='list';state.programStep=1;render()">← К списку программ</button></div></div>
+      <div class="wizard-steps">${[1,2,3].map(n=>`<div class="wiz-step ${step>=n?'done':''} ${step===n?'active':''}"><i>${n}</i> ${['Название и описание','Модули и уроки','Ученики'][n-1]}</div>`).join('')}</div>`;
+    let body='';
+    if(step===1){
+      body=`<div class="panel"><div class="form-grid">
+        <div><label class="lbl">Название программы</label><input class="inp" id="pe-name" value="${esc(d.name||'')}" placeholder="Например: Химия, 10 класс"></div>
+        <div><label class="lbl">Предмет</label><select class="inp" id="pe-subject"><option value="">— выберите предмет —</option>${SUBJECT_OPTIONS.map(s=>`<option value="${esc(s)}" ${d.subject===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
+        <div class="full"><label class="lbl">Описание</label><textarea class="inp" id="pe-desc" rows="3">${esc(d.description||'')}</textarea></div>
+      </div></div>`;
+    } else if(step===2){ body=renderStepModules(d); }
+    else { body=renderStepStudents(d); }
+    const nav=`<div class="actions" style="margin-top:14px">
+      ${step>1?`<button class="btn" onclick="programWizardBack()">← Назад</button>`:''}
+      ${step<3?`<button class="btn primary" onclick="programWizardNext()">Далее →</button>`:`<button class="btn primary" onclick="saveProgramDraft()">Сохранить программу</button>`}
+    </div>`;
+    return head+body+nav;
+  };
+  window.saveProgramDraft=function(){
+    syncProgramDraftFields(); if(!state.draft) return;
+    if(!state.draft.name){ toast('Укажите название программы'); state.programStep=1; render(); return; }
+    state.programs=state.programs||[];
+    const idx=state.programs.findIndex(p=>p.id===state.draft.id);
+    if(idx>=0) state.programs[idx]=state.draft; else state.programs.push(state.draft);
+    window.save(); state.programView='list'; state.programStep=1; state.draft=null; render(); toast('Программа сохранена');
   };
 
-  window.saveTutorGrade = function (lessonId, source) {
-    const l = (state.lessons || []).find(x => x.id === lessonId);
-    if (!l) return;
-    const isModal = source === 'modal';
-    const gradeEl = document.getElementById((isModal ? 'les-hw-grade' : 'grade-tab-') + lessonId);
-    const commentEl = document.getElementById((isModal ? 'les-hw-grade-comment' : 'grade-comment-tab-') + lessonId);
-    l.homework = l.homework || {};
-    l.homework.grade = gradeEl ? gradeEl.value.trim() : (l.homework.grade || '');
-    l.homework.gradeComment = commentEl ? commentEl.value.trim() : (l.homework.gradeComment || '');
-    l.homework.gradedAt = new Date().toISOString();
-    if (!l.homework.status || l.homework.status === 'pending') l.homework.status = 'done';
-    window.save();
-    render();
-    toast('Оценка сохранена ✓');
-  };
-
-  // ---------- 9. ПРОГРАММЫ: редактор + импорт из Word / Excel ----------
-  function parseProgramBulk(text, mode) {
-    const lines = text.replace(/\r/g, '').split('\n');
-    const modules = [];
-
-    function ensureMod(title) {
-      const clean = (title || 'Раздел').trim().replace(/^[-–—•*·▪◦]\s*/, '').replace(/[:：]$/, '').trim();
-      let mod = modules.find(m => m.title.toLowerCase() === clean.toLowerCase());
-      if (!mod) {
-        mod = { id: genId('mod'), title: clean || 'Раздел', collapsed: false, lessons: [] };
-        modules.push(mod);
-      }
-      return mod;
-    }
-    function addLesson(mod, title) {
-      const clean = (title || 'Тема').trim().replace(/^[-–—•*·▪◦]\s*/, '').replace(/^\d+[\.\)]\s*/, '').trim();
-      if (!clean) return;
-      if (!mod) mod = ensureMod('Раздел 1');
-      mod.lessons.push({ id: genId('les'), title: clean, hours: 1, date: '' });
-    }
-
-    if (mode === 'single_module') {
-      const mod = { id: genId('mod'), title: 'Раздел 1', collapsed: false, lessons: [] };
-      lines.forEach(line => {
-        const t = line.trim();
-        if (t) addLesson(mod, t);
-      });
-      if (mod.lessons.length) modules.push(mod);
-      return modules;
-    }
-
-    let currentMod = null;
-    for (const raw of lines) {
-      if (!raw.trim()) continue;
-      const trimmed = raw.trim();
-
-      // Excel: табуляция
-      if (raw.includes('\t')) {
-        const cells = raw.split('\t').map(c => c.trim()).filter(Boolean);
-        if (cells.length >= 2) {
-          currentMod = ensureMod(cells[0]);
-          addLesson(currentMod, cells[1]);
-          continue;
-        } else if (cells.length === 1) {
-          const c = cells[0];
-          if (/^(раздел|модуль|глава|блок|часть)\b/i.test(c) || c.endsWith(':')) {
-            currentMod = ensureMod(c);
-          } else {
-            addLesson(currentMod, c);
-          }
-          continue;
-        }
-      }
-
-      // Разделитель |
-      if (raw.includes('|')) {
-        const parts = raw.split('|').map(c => c.trim());
-        if (parts.length >= 2 && parts[0]) {
-          currentMod = ensureMod(parts[0]);
-          if (parts[1]) addLesson(currentMod, parts[1]);
-          continue;
-        }
-      }
-
-      const isIndented = /^(\t| {2,})/.test(raw);
-      const isBullet = /^([-–—•*·▪◦]|(\d+[\.\)]\s+))/.test(trimmed);
-      const isModulePrefix = /^(раздел|модуль|глава|блок|часть)\b/i.test(trimmed) || /[:：]$/.test(trimmed);
-      const isLessonPrefix = /^(тема|урок)\b/i.test(trimmed);
-
-      if (isIndented || isBullet || isLessonPrefix) {
-        addLesson(currentMod, trimmed);
-      } else if (isModulePrefix) {
-        currentMod = ensureMod(trimmed);
-      } else {
-        // Неявное определение: если текущий модуль уже есть и в нём уже есть уроки,
-        // считаем строку уроком, иначе — новым модулем
-        if (currentMod && currentMod.lessons.length > 0) {
-          addLesson(currentMod, trimmed);
-        } else {
-          currentMod = ensureMod(trimmed);
-        }
-      }
+  function parseProgramBulk(text, mode){
+    const lines=text.replace(/\r/g,'').split('\n'); const modules=[];
+    function ensureMod(title){ const clean=String(title||'Раздел').trim().replace(/^[-–—•*·▪◦]\s*/,'').replace(/[:：]$/,'').trim()||'Раздел'; let mod=modules.find(m=>m.title.toLowerCase()===clean.toLowerCase()); if(!mod){ mod={id:genId('mod'),title:clean,lessons:[]}; modules.push(mod);} return mod; }
+    function addLesson(mod,title){ const clean=String(title||'Тема').trim().replace(/^[-–—•*·▪◦]\s*/,'').replace(/^\d+[\.\)]\s*/,'').trim(); if(!clean) return; if(!mod) mod=ensureMod('Раздел 1'); mod.lessons.push({id:genId('les'),title:clean,hours:1,date:''}); }
+    if(mode==='single_module'){ const mod={id:genId('mod'),title:'Раздел 1',lessons:[]}; lines.forEach(l=>{ const t=l.trim(); if(t) addLesson(mod,t); }); if(mod.lessons.length) modules.push(mod); return modules; }
+    let cur=null;
+    for(const raw of lines){
+      if(!raw.trim()) continue; const trimmed=raw.trim();
+      if(raw.includes('\t')){ const cells=raw.split('\t').map(c=>c.trim()).filter(Boolean); if(cells.length>=2){ cur=ensureMod(cells[0]); addLesson(cur,cells[1]); continue; } else if(cells.length===1){ const c=cells[0]; if(/^(раздел|модуль|глава|блок|часть)\b/i.test(c)||c.endsWith(':')) cur=ensureMod(c); else addLesson(cur,c); continue; } }
+      if(raw.includes('|')){ const parts=raw.split('|').map(c=>c.trim()); if(parts.length>=2&&parts[0]){ cur=ensureMod(parts[0]); if(parts[1]) addLesson(cur,parts[1]); continue; } }
+      const isIndented=/^(\t| {2,})/.test(raw);
+      const isBullet=/^([-–—•*·▪◦]|(\d+[\.\)]\s+))/.test(trimmed);
+      const isModPrefix=/^(раздел|модуль|глава|блок|часть)\b/i.test(trimmed)||/[:：]$/.test(trimmed);
+      const isLesPrefix=/^(тема|урок)\b/i.test(trimmed);
+      if(isIndented||isBullet||isLesPrefix) addLesson(cur,trimmed);
+      else if(isModPrefix) cur=ensureMod(trimmed);
+      else { if(cur&&cur.lessons.length>0) addLesson(cur,trimmed); else cur=ensureMod(trimmed); }
     }
     return modules;
   }
-
-  window.openProgramBulkModal = function (targetMode) {
-    const root = document.getElementById('modal-root');
-    root.innerHTML = `
-      <div class="mesh-modal-backdrop" onclick="if(event.target===this)document.getElementById('modal-root').innerHTML=''">
-        <div class="mesh-modal-box">
-          <div class="mesh-modal-head">
-            <h2>Добавить модули и темы из Word / Excel</h2>
-            <button class="mesh-modal-close" onclick="document.getElementById('modal-root').innerHTML=''">✕</button>
-          </div>
-          <p class="sub" style="font-size:13px;line-height:1.5">
-            Вставьте список ниже. Поддерживаются:<br>
-            • <b>Excel (2 колонки):</b> Раздел | Тема<br>
-            • <b>Word / текст:</b> Раздел без отступа, темы — с отступом (Tab) или с тире «-» / нумерацией.<br>
-            Часы и даты по умолчанию будут <b>1 ч</b> и пустыми — вы расставите их после импорта в редакторе.
-          </p>
-          <textarea class="inp" id="prog-bulk-text" rows="10" placeholder="Например:&#10;Дроби&#10;- Понятие дроби&#10;- Сравнение дробей&#10;Десятичные дроби&#10;- Запись десятичных дробей"></textarea>
-          <div style="margin-top:10px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px">
-            <label style="display:flex;gap:6px;align-items:center;cursor:pointer">
-              <input type="radio" name="prog-bulk-mode" value="auto" checked>
-              Автоопределение (разделы и темы)
-            </label>
-            <label style="display:flex;gap:6px;align-items:center;cursor:pointer">
-              <input type="radio" name="prog-bulk-mode" value="single_module">
-              Все строки — темы в один раздел
-            </label>
-          </div>
-          <div style="margin-top:8px;font-size:13px">
-            <label style="display:flex;gap:6px;align-items:center;cursor:pointer">
-              <input type="checkbox" id="prog-bulk-append" ${targetMode === 'append' ? 'checked' : ''}>
-              Добавить к текущим модулям (если не отмечено — заменить список модулей)
-            </label>
-          </div>
-          <div id="prog-bulk-error" class="login-error"></div>
-          <div class="modal-actions">
-            <button class="btn" onclick="document.getElementById('modal-root').innerHTML=''">Отмена</button>
-            <button class="btn primary" onclick="applyProgramBulk()">Импортировать</button>
-          </div>
-        </div>
+  window.openProgramBulkModal=function(targetMode){
+    const root=document.getElementById('modal-root');
+    root.innerHTML=`<div class="mesh-modal-backdrop" onclick="if(event.target===this)document.getElementById('modal-root').innerHTML=''">
+      <div class="mesh-modal-box"><div class="mesh-modal-head"><h2>Добавить модули и темы из Word / Excel</h2><button class="mesh-modal-close" onclick="document.getElementById('modal-root').innerHTML=''">✕</button></div>
+      <p class="sub" style="font-size:13px;line-height:1.5">Вставьте список. Excel (2 колонки): Раздел | Тема. Word/текст: раздел без отступа, темы — с отступом или «-». Часы и даты по умолчанию 1 ч и пустые — расставите в редакторе.</p>
+      <textarea class="inp" id="prog-bulk-text" rows="10"></textarea>
+      <div style="margin-top:10px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px">
+        <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="prog-bulk-mode" value="auto" checked> Автоопределение</label>
+        <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="prog-bulk-mode" value="single_module"> Все строки — темы в один раздел</label>
       </div>
-    `;
+      <div style="margin-top:8px;font-size:13px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="prog-bulk-append" ${targetMode==='append'?'checked':''}> Добавить к текущим модулям</label></div>
+      <div id="prog-bulk-error" class="login-error"></div>
+      <div class="modal-actions"><button class="btn" onclick="document.getElementById('modal-root').innerHTML=''">Отмена</button><button class="btn primary" onclick="applyProgramBulk()">Импортировать</button></div></div></div>`;
+  };
+  window.applyProgramBulk=function(){
+    const text=(document.getElementById('prog-bulk-text')?.value||'').trim();
+    const errEl=document.getElementById('prog-bulk-error'); if(errEl) errEl.textContent='';
+    if(!text){ if(errEl) errEl.textContent='Вставьте текст'; return; }
+    const modeRadio=document.querySelector('input[name="prog-bulk-mode"]:checked'); const mode=modeRadio?modeRadio.value:'auto';
+    const append=!!document.getElementById('prog-bulk-append')?.checked;
+    const parsed=parseProgramBulk(text,mode);
+    if(!parsed.length){ if(errEl) errEl.textContent='Не удалось распознать строки'; return; }
+    if(!state.draft){ state.draft={id:genId('prog'),name:'Новая программа',subject:'',description:'',modules:[],studentIds:[]}; state.programStep=2; }
+    state.draft.modules=append?(state.draft.modules||[]).concat(parsed):parsed;
+    state.programView='edit'; state.programStep=2; document.getElementById('modal-root').innerHTML=''; render(); toast(`Импортировано модулей: ${parsed.length}`);
   };
 
-  window.applyProgramBulk = function () {
-    const text = (document.getElementById('prog-bulk-text')?.value || '').trim();
-    const errEl = document.getElementById('prog-bulk-error');
-    if (errEl) errEl.textContent = '';
-    if (!text) { if (errEl) errEl.textContent = 'Вставьте текст'; return; }
-    const modeRadio = document.querySelector('input[name="prog-bulk-mode"]:checked');
-    const mode = modeRadio ? modeRadio.value : 'auto';
-    const append = !!document.getElementById('prog-bulk-append')?.checked;
+  window.exportProgramToPdf=function(){
+    syncProgramDraftFields(); const d=state.draft; if(!d) return;
+    const rows=(d.modules||[]).map((m,mi)=>`<tr style="background:#eff6ff;font-weight:700"><td colspan="3">Модуль ${mi+1}: ${esc(m.title||'Без названия')}</td></tr>${(m.lessons||[]).map(l=>`<tr><td>${esc(l.title||'—')}</td><td style="text-align:center">${Number(l.hours)||0} ч</td><td style="text-align:center">${l.date?fmtDate(l.date):'—'}</td></tr>`).join('')}`).join('');
+    const html=`<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>${esc(d.name||'Программа')}</title><style>body{font:13px/1.5 Arial,sans-serif;padding:24px;color:#111}h1{font-size:20px;margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #ccc;padding:8px}th{background:#f3f4f6}</style></head><body><h1>${esc(d.name||'Программа')}</h1><div>${esc(d.subject||'')} ${d.description?'· '+esc(d.description):''}</div><table><thead><tr><th>Тема</th><th>Часы</th><th>Дата</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+    const w=window.open('','_blank'); if(w){ w.document.write(html); w.document.close(); w.print(); }
+  };
 
-    const parsed = parseProgramBulk(text, mode);
-    if (!parsed.length) { if (errEl) errEl.textContent = 'Не удалось распознать строки'; return; }
+  window.viewPrograms=function(){
+    if(state.programView==='edit'&&state.draft) return window.renderProgramEditor();
+    const list=state.programs||[];
+    return `<div class="page-head"><div class="title-wrap"><h1>Программы</h1><div class="sub">Составляйте учебные программы и выгружайте в PDF</div></div>
+      <div class="actions"><button class="btn" onclick="openProgramBulkModal('replace')">📋 Вставить из Word / Excel</button><button class="btn primary" onclick="createNewProgramDraft()">+ Новая программа</button></div></div>
+      ${list.length?list.map(p=>{ const mods=p.modules||[]; const lessons=mods.reduce((s,m)=>s+(m.lessons||[]).length,0); const st=(p.studentIds||[]).length; return `<div class="mesh-prog-card">
+        <div class="mesh-prog-head"><div><h2>${esc(p.name||'Без названия')}</h2>${p.subject?`<div class="student-muted" style="margin-top:4px">${esc(p.subject)}</div>`:''}</div><span class="mesh-pill subj">${mods.length} модулей · ${lessons} тем · ${st} уч.</span></div>
+        ${p.description?`<div class="mesh-prog-desc">${esc(p.description)}</div>`:''}
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary" onclick="editProgramById('${esc(p.id)}')">Открыть редактор</button><button class="btn sm" onclick="editProgramById('${esc(p.id)}',true)">PDF</button><button class="btn sm danger" onclick="deleteProgramById('${esc(p.id)}')">Удалить</button></div>
+      </div>`;}).join(''):`<div class="empty">Программ пока нет. Нажмите «+ Новая программа» или «Вставить из Word / Excel».</div>`}`;
+  };
+  window.createNewProgramDraft=function(){ state.draft={id:genId('prog'),name:'',subject:'',description:'',modules:[],studentIds:[]}; state.programStep=1; state.programView='edit'; render(); };
+  window.editProgramById=function(id,openPdf){ const p=(state.programs||[]).find(x=>x.id===id); if(!p) return; state.draft=JSON.parse(JSON.stringify(p)); state.draft.modules=state.draft.modules||[]; state.programStep=1; state.programView='edit'; render(); if(openPdf) setTimeout(()=>{ syncProgramDraftFields(); window.exportProgramToPdf(); },100); };
+  window.deleteProgramById=function(id){ if(!confirm('Удалить программу?')) return; state.programs=(state.programs||[]).filter(p=>p.id!==id); window.save(); render(); toast('Программа удалена'); };
 
-    if (!state.draft) {
-      state.draft = {
-        id: genId('prog'),
-        name: 'Новая программа',
-        subject: '',
-        description: '',
-        modules: [],
-        studentIds: []
-      };
+  /* ---------- 11. Пробники + разбалловки ---------- */
+  function getGradeScales(){ state.settings=state.settings||{season:'off'}; if(!Array.isArray(state.settings.gradeScales)) state.settings.gradeScales=[]; return state.settings.gradeScales; }
+  function getResultMetrics(r){
+    const rubrics=Array.isArray(r.rubrics)?r.rubrics:[];
+    const sumE=rubrics.reduce((s,x)=>s+(Number(x.earned)||0),0), sumM=rubrics.reduce((s,x)=>s+(Number(x.max)||0),0);
+    let earned=Number(r.totalEarned); if(!isFinite(earned)) earned=Number(r.score); if(!isFinite(earned)) earned=sumE;
+    let max=Number(r.totalMax); if(!isFinite(max)) max=Number(r.maxScore); if(!isFinite(max)) max=sumM;
+    if(!max&&earned) max=100;
+    return {earned,max,pct:max>0?Math.round(earned/max*100):0,rubrics};
+  }
+  function renderExamTrendChart(results){
+    if(!results.length) return '';
+    const sorted=[...results].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+    const pts=sorted.map(r=>{ const m=getResultMetrics(r); return {date:r.date||'',title:r.title||r.name||'Пробник',earned:m.earned,max:m.max,pct:m.pct,ts:r.date?new Date(r.date).getTime():0}; });
+    const W=640,H=260,padL=46,padR=24,padT=24,padB=44,plotW=W-padL-padR,plotH=H-padT-padB;
+    const xs=pts.map(p=>p.ts), minT=Math.min(...xs), maxT=Math.max(...xs), sameT=maxT===minT;
+    const px=(p,i)=> pts.length===1?padL+plotW/2: sameT?padL+(i*plotW/(pts.length-1)):padL+((p.ts-minT)/(maxT-minT))*plotW;
+    const py=pct=>padT+(100-Math.max(0,Math.min(100,pct)))/100*plotH;
+    let reg='', trend='';
+    if(pts.length>=2){
+      const n=pts.length; const xv=pts.map((p,i)=>sameT?i:((p.ts-minT)/(maxT-minT))); const yv=pts.map(p=>p.pct);
+      const mx=xv.reduce((a,b)=>a+b,0)/n, my=yv.reduce((a,b)=>a+b,0)/n; let num=0,den=0;
+      for(let i=0;i<n;i++){ num+=(xv[i]-mx)*(yv[i]-my); den+=(xv[i]-mx)*(xv[i]-mx); }
+      const slope=den!==0?num/den:0, inter=my-slope*mx;
+      const y1=Math.max(0,Math.min(100,inter)), y2=Math.max(0,Math.min(100,inter+slope));
+      reg=`<line x1="${padL}" y1="${py(y1)}" x2="${padL+plotW}" y2="${py(y2)}" stroke="#f97316" stroke-width="2" stroke-dasharray="6 5"/>`;
+      const days=!sameT&&maxT>minT?(maxT-minT)/86400000:0;
+      trend=days>0?`Тренд: ${(slope/days*30>=0?'+':'')}${(slope/days*30).toFixed(1)}% в месяц`:`Тренд: ${slope>=0?'+':''}${slope.toFixed(1)}% между пробниками`;
     }
-    state.draft.modules = append ? (state.draft.modules || []).concat(parsed) : parsed;
-    state.programView = 'edit';
-    document.getElementById('modal-root').innerHTML = '';
-    render();
-    toast(`Импортировано модулей: ${parsed.length}`);
+    const poly=pts.map((p,i)=>`${px(p,i)},${py(p.pct)}`).join(' ');
+    const grid=[0,25,50,75,100].map(v=>`<line x1="${padL}" y1="${py(v)}" x2="${W-padR}" y2="${py(v)}" stroke="#e2e8f0"/><text x="${padL-8}" y="${py(v)+4}" font-size="10" fill="#94a3b8" text-anchor="end">${v}%</text>`).join('');
+    const points=pts.map((p,i)=>{ const cx=px(p,i),cy=py(p.pct); const dl=p.date?fmtDate(p.date).slice(0,5):''; const ly=cy>36?cy-10:cy+16; return `<circle cx="${cx}" cy="${cy}" r="5" fill="#1d4ed8" stroke="#fff" stroke-width="2"><title>${esc(p.title)} · ${fmtDate(p.date)} · ${p.earned}/${p.max} (${p.pct}%)</title></circle><text x="${cx}" y="${ly}" font-size="10" fill="#1d4ed8" text-anchor="middle" font-weight="600">${p.earned}б · ${p.pct}%</text>${dl?`<text x="${cx}" y="${H-18}" font-size="10" fill="#64748b" text-anchor="middle">${dl}</text>`:''}`; }).join('');
+    return `<div class="exam-chart-wrap"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px"><h3>Динамика результатов пробников</h3><span style="font-size:12px;color:#64748b">${trend||'Добавьте минимум 2 пробника для линии тренда'}</span></div>
+      <svg class="exam-chart-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${grid}<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+plotH}" stroke="#cbd5e1"/><line x1="${padL}" y1="${padT+plotH}" x2="${W-padR}" y2="${padT+plotH}" stroke="#cbd5e1"/>${pts.length>=2?`<polyline points="${poly}" fill="none" stroke="#93c5fd" stroke-width="2"/>`:''}${reg}${points}</svg>
+      <div style="display:flex;gap:16px;font-size:11.5px;color:#64748b;margin-top:6px;flex-wrap:wrap"><span><span style="display:inline-block;width:16px;height:2px;background:#93c5fd;vertical-align:middle;margin-right:5px"></span>баллы по датам</span><span><span style="display:inline-block;width:16px;height:0;border-top:2px dashed #f97316;vertical-align:middle;margin-right:5px"></span>линейный тренд</span></div></div>`;
+  }
+  function renderExamAnalysisHTML(studentId){
+    const results=(state.results||[]).filter(r=>r&&r.studentId===studentId);
+    if(!results.length) return `<div class="empty">Пробных экзаменов пока нет. Нажмите «+ Добавить результат».</div>`;
+    const chart=renderExamTrendChart(results);
+    const sorted=[...results].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+    const cards=sorted.map(r=>{ const m=getResultMetrics(r); const rubrics=m.rubrics; return `<div class="mesh-res-card">
+      <div class="mesh-res-head"><div><h3 class="mesh-res-title">${esc(r.title||r.name||'Пробный экзамен')}</h3><div class="mesh-res-sub">${r.date?fmtDate(r.date):''}${r.subject?' · '+esc(r.subject):''}</div></div><div class="mesh-res-score"><div class="num">${m.earned} / ${m.max}</div><div class="pct">${m.pct}%</div></div></div>
+      ${rubrics.length?`<div style="overflow-x:auto;margin-top:10px"><table class="rubric-table"><thead><tr><th style="width:80px">Задание</th><th>Тема / проверяемый элемент</th><th style="width:90px;text-align:center">Балл</th><th style="width:90px;text-align:center">Максимум</th><th style="width:80px;text-align:center">%</th></tr></thead><tbody>${rubrics.map((rb,ri)=>{ const e=Number(rb.earned)||0, mx=Number(rb.max)||0, p=mx>0?Math.round(e/mx*100):0, color=p>=80?'#16a34a':(p>=50?'#d97706':'#dc2626'); return `<tr><td>${esc(rb.task||('№ '+(ri+1)))}</td><td>${esc(rb.topic||'—')}</td><td style="text-align:center;font-weight:600">${e}</td><td style="text-align:center">${mx}</td><td style="text-align:center;font-weight:600;color:${color}">${p}%</td></tr>`; }).join('')}</tbody></table></div>`:`<div class="student-muted" style="margin-top:8px">Таблица заданий не заполнена</div>`}
+      ${r.notes?`<div class="mesh-block" style="margin-top:12px"><div class="mesh-block-label">Комментарий преподавателя</div><div class="mesh-block-text">${esc(r.notes)}</div></div>`:''}
+      <div style="margin-top:10px;text-align:right"><button class="btn sm" onclick="openResultModal('${esc(studentId)}','${esc(r.id)}')">Редактировать</button></div>
+    </div>`; }).join('');
+    return chart+cards;
+  }
+  window.renderStudentAnalyticsTab=function(s){ return `<div class="student-section-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap"><h2 style="margin:0">Результаты и анализ пробных экзаменов</h2><button class="btn primary sm" onclick="openResultModal('${esc(s.id)}')">+ Добавить результат</button></div>${renderExamAnalysisHTML(s.id)}`; };
+  window.renderStudentBoardsTab=function(){ return ''; };
+
+  let _resultRubricRows=[];
+  function renderResultRubricRows(){ return _resultRubricRows.map((row,i)=>`<tr data-rrow="${i}"><td><input class="inp r-task" value="№ ${i+1}" readonly></td><td><input class="inp r-topic" value="${esc(row.topic||'')}" placeholder="Тема / проверяемый элемент"></td><td><input class="inp r-earned" type="number" min="0" step="0.5" value="${Number(row.earned)||0}" style="width:72px"></td><td><input class="inp r-max" type="number" min="0" step="0.5" value="${Number(row.max)||1}" style="width:72px"></td><td><button class="icon-btn danger" type="button" onclick="removeResultRubricRow(${i})">×</button></td></tr>`).join(''); }
+  window.removeResultRubricRow=function(idx){ syncResultRowsFromDom(); _resultRubricRows.splice(idx,1); if(!_resultRubricRows.length) _resultRubricRows.push({topic:'',earned:0,max:1}); const tb=document.getElementById('result-rubric-tbody'); if(tb) tb.innerHTML=renderResultRubricRows(); };
+  window.addResultRubricRow=function(){ syncResultRowsFromDom(); _resultRubricRows.push({topic:'',earned:0,max:1}); const tb=document.getElementById('result-rubric-tbody'); if(tb) tb.innerHTML=renderResultRubricRows(); };
+  function syncResultRowsFromDom(){ const tb=document.getElementById('result-rubric-tbody'); if(!tb) return; _resultRubricRows=[...tb.querySelectorAll('tr')].map((tr,i)=>({task:'№ '+(i+1),topic:tr.querySelector('.r-topic')?.value.trim()||'',earned:Math.max(0,Number(tr.querySelector('.r-earned')?.value)||0),max:Math.max(0,Number(tr.querySelector('.r-max')?.value)||1)})); }
+
+  function renderScaleOptions(selectedId){
+    const scales=getGradeScales();
+    return `<option value="">— вручную —</option>${scales.map(sc=>`<option value="${esc(sc.id)}" ${selectedId===sc.id?'selected':''}>${esc(sc.name)} (${(sc.items||[]).length} заданий)</option>`).join('')}`;
+  }
+  window.applyGradeScale=function(id){ syncResultRowsFromDom(); const sc=getGradeScales().find(x=>x.id===id); if(!sc) return; _resultRubricRows=(sc.items||[]).map((it,i)=>({task:'№ '+(i+1),topic:it.topic||'',earned:0,max:Number(it.max)||1})); const tb=document.getElementById('result-rubric-tbody'); if(tb) tb.innerHTML=renderResultRubricRows(); };
+  window.saveCurrentScale=function(){
+    syncResultRowsFromDom();
+    const name=prompt('Название разбалловки (например, «ЕГЭ химия 2026»):'); if(!name) return;
+    const items=_resultRubricRows.filter(r=>r.topic||r.max).map(r=>({topic:r.topic,max:r.max}));
+    if(!items.length){ toast('Нет строк для сохранения'); return; }
+    const scales=getGradeScales(); const sc={id:genId('scale'),name:name.trim(),items}; scales.push(sc); window.save();
+    const sel=document.getElementById('res-scale'); if(sel){ const opt=document.createElement('option'); opt.value=sc.id; opt.textContent=sc.name+' ('+items.length+' заданий)'; sel.appendChild(opt); sel.value=sc.id; }
+    toast('Разбалловка сохранена ✓');
   };
-
-  window.renderProgramEditor = function () {
-    const d = state.draft;
-    if (!d) return '';
-    const modules = d.modules || [];
-    const totalLessons = modules.reduce((s, m) => s + (m.lessons || []).length, 0);
-    const totalHours = modules.reduce((s, m) => s + (m.lessons || []).reduce((ss, l) => ss + (Number(l.hours) || 0), 0), 0);
-
-    return `
-      <div class="page-head">
-        <div class="title-wrap">
-          <h1>${esc(d.name || 'Редактор программы')}</h1>
-          <div class="sub">Расставьте часы и даты по темам, при необходимости измените названия</div>
-        </div>
-        <div class="actions">
-          <button class="btn" onclick="state.programView='list';render()">← К списку программ</button>
-          <button class="btn" onclick="openProgramBulkModal('append')">📋 Вставить из Word / Excel</button>
-          <button class="btn" onclick="exportProgramToPdf()">🖨 PDF / Печать</button>
-          <button class="btn primary" onclick="saveProgramDraft()">Сохранить программу</button>
-        </div>
-      </div>
-
-      <div class="panel">
+  window.openResultModal=function(studentId,resultId){
+    const existing=resultId?(state.results||[]).find(r=>r.id===resultId):null;
+    const r=existing?JSON.parse(JSON.stringify(existing)):{id:'res_'+Date.now().toString(36),studentId,title:'',date:new Date().toISOString().slice(0,10),subject:'',notes:'',rubrics:[{task:'№ 1',topic:'',earned:0,max:1}]};
+    _resultRubricRows=Array.isArray(r.rubrics)&&r.rubrics.length?r.rubrics.map((x,i)=>({task:'№ '+(i+1),topic:x.topic||'',earned:Number(x.earned)||0,max:Number(x.max)||1})):[{topic:'',earned:0,max:1}];
+    const root=document.getElementById('modal-root');
+    root.innerHTML=`<div class="mesh-modal-backdrop" onclick="if(event.target===this)document.getElementById('modal-root').innerHTML=''">
+      <div class="mesh-modal-box" style="max-width:780px">
+        <div class="mesh-modal-head"><h2>${existing?'Редактировать пробник':'Новый пробный экзамен'}</h2><button class="mesh-modal-close" onclick="document.getElementById('modal-root').innerHTML=''">✕</button></div>
         <div class="form-grid">
+          <div><label class="lbl">Название пробника</label><input class="inp" id="res-title" value="${esc(r.title||r.name||'')}" placeholder="Пробник ЕГЭ № 1"></div>
+          <div><label class="lbl">Дата</label><input class="inp" id="res-date" type="date" value="${esc(r.date||'')}"></div>
+          <div><label class="lbl">Предмет</label><input class="inp" id="res-subject" value="${esc(r.subject||'')}" placeholder="Химия / Биология"></div>
+          <div><label class="lbl">Комментарий</label><input class="inp" id="res-notes" value="${esc(r.notes||'')}" placeholder="Общий комментарий"></div>
+        </div>
+        <div class="scale-row">
+          <label class="lbl" style="margin:0">Готовая разбалловка:</label>
+          <select class="inp" id="res-scale" style="max-width:280px" onchange="applyGradeScale(this.value)">${renderScaleOptions('')}</select>
+          <button type="button" class="btn sm" onclick="saveCurrentScale()">💾 Сохранить текущую разбалловку</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 8px"><label class="lbl" style="margin:0">Задания и баллы</label><button type="button" class="btn sm" onclick="addResultRubricRow()">+ Добавить задание</button></div>
+        <div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px"><table class="rubric-table"><thead><tr><th style="width:70px">№</th><th>Тема / проверяемый элемент</th><th style="width:80px">Балл</th><th style="width:80px">Макс</th><th style="width:36px"></th></tr></thead><tbody id="result-rubric-tbody">${renderResultRubricRows()}</tbody></table></div>
+        <div class="modal-actions">${existing?`<button class="btn danger" onclick="deleteResult('${esc(r.id)}')">Удалить</button>`:''}<div style="flex:1"></div><button class="btn" onclick="document.getElementById('modal-root').innerHTML=''">Отмена</button><button class="btn primary" onclick="saveResultFromModal('${esc(r.id)}','${esc(studentId)}')">Сохранить результат</button></div>
+      </div></div>`;
+  };
+  window.deleteResult=function(resultId){ if(!confirm('Удалить этот результат пробника?')) return; state.results=(state.results||[]).filter(r=>r.id!==resultId); window.save(); document.getElementById('modal-root').innerHTML=''; render(); toast('Результат удалён'); };
+  window.saveResultFromModal=function(resultId,studentId){
+    syncResultRowsFromDom();
+    const title=(document.getElementById('res-title').value||'').trim()||'Пробный экзамен';
+    const date=document.getElementById('res-date').value||new Date().toISOString().slice(0,10);
+    const subject=(document.getElementById('res-subject').value||'').trim();
+    const notes=(document.getElementById('res-notes').value||'').trim();
+    const rubrics=_resultRubricRows.filter(x=>x.topic||x.max>0).map((x,i)=>({task:'№ '+(i+1),topic:x.topic||'',earned:Number(x.earned)||0,max:Number(x.max)||1}));
+    const totalEarned=rubrics.reduce((s,x)=>s+x.earned,0), totalMax=rubrics.reduce((s,x)=>s+x.max,0);
+    const obj={id:resultId||('res_'+Date.now().toString(36)),studentId,title,date,subject,notes,rubrics,totalEarned,totalMax,score:totalEarned,maxScore:totalMax};
+    state.results=state.results||[]; const idx=state.results.findIndex(r=>r.id===obj.id); if(idx>=0) state.results[idx]=obj; else state.results.push(obj);
+    window.save(); document.getElementById('modal-root').innerHTML=''; render(); toast('Результат сохранён ✓');
+  };
+
+  /* ---------- 12. Кабинет ученика ---------- */
+  let studentFilter='all', studentCalYear=2026, studentCalMonth=11, studentSelectedDate='';
+  function getStudentLessons(){ const stu=currentUser(); if(!stu) return []; return (state.lessons||[]).filter(l=>l&&l.studentId===stu.id).sort((a,b)=>(b.date+b.startTime).localeCompare(a.date+a.startTime)); }
+  window.toggleStudentHwDone=function(lessonId,checked,fromModal){ const l=(state.lessons||[]).find(x=>x.id===lessonId); if(!l) return; l.homework=l.homework||{}; l.homework.status=checked?'done':'pending'; l.homework.submittedAt=new Date().toISOString(); window.save(); render(); if(fromModal) openStudentLessonBlock(lessonId); toast(checked?'Отмечено как выполненное ✓':'Отметка снята'); };
+  window.saveStudentAnswer=function(lessonId,fromModal){ const taId=fromModal?('stu-ans-modal-'+lessonId):('stu-ans-'+lessonId); const el=document.getElementById(taId); if(!el) return; const val=el.value.trim(); const l=(state.lessons||[]).find(x=>x.id===lessonId); if(!l) return; l.homework=l.homework||{}; l.homework.studentText=val; l.homework.submittedAt=new Date().toISOString(); window.save(); render(); if(fromModal) openStudentLessonBlock(lessonId); toast('Ответ сохранён ✓'); };
+  function renderTutorGradeBlock(l){ const hw=l.homework||{}; if(!hw.grade&&!hw.gradeComment&&!hw.gradedAt) return ''; return `<div class="mesh-block green"><div class="mesh-block-label">Оценка преподавателя${hw.gradedAt?' · '+fmtDateTime(hw.gradedAt):''}</div>${hw.grade?`<div style="font-size:15px;font-weight:700;color:#15803d">Оценка: ${esc(hw.grade)}</div>`:''}${hw.gradeComment?`<div class="mesh-block-text" style="margin-top:4px">${esc(hw.gradeComment)}</div>`:''}</div>`; }
+  function renderLessonLinkBlock(l){ const link=getLessonLink(l); if(!link) return ''; return `<div class="mesh-block"><div class="mesh-block-label">Ссылка на занятие</div><div class="mesh-link-box"><div class="mesh-link-url">${esc(link)}</div><a class="mesh-link-btn" href="${esc(link)}" target="_blank" rel="noopener">🔗 Перейти</a></div></div>`; }
+
+  function renderMeshLessonCard(l){
+    const link=getLessonLink(l), hwText=l.homework?.text||'';
+    const status=hwText?(l.homework?.status==='done'?'done':'pending'):'none';
+    const statusLabel=status==='done'?'Выполнено':(status==='pending'?'Ждет выполнения':'Не задано');
+    const isDone=l.homework?.status==='done';
+    const studentText=l.homework?.studentText||'';
+    const submittedAt=l.homework?.submittedAt?fmtDateTime(l.homework.submittedAt):'';
+    const st=l.status||'planned'; const cancel=String(st).startsWith('cancelled');
+    const conflict=window._conflicts&&window._conflicts.has(l.id);
+    return `<div class="mesh-lesson-card ${conflict?'conflict':''}" data-lesson-id="${esc(l.id)}">
+      <div class="mesh-lesson-top">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="mesh-pill subj">${esc(l.subject||'Предмет')}</span>
+          <span class="mesh-pill ${l.type==='trial'?'trial':'regular'}">${l.type==='trial'?'Пробное':'Занятие'}</span>
+          <span style="font-size:13px;color:#475569;font-weight:500">📅 ${fmtDate(l.date)} · ${esc(l.startTime||'')}–${esc(l.endTime||'')}</span>
+          ${st!=='planned'?`<span class="mesh-pill ${cancel?'status-cancel':'status-done'}">${esc(statusText(st))}</span>`:''}
+          ${conflict?`<span class="mesh-pill status-cancel">Конфликт времени</span>`:''}
+        </div>
+        <span class="mesh-pill status-${status}">${statusLabel}</span>
+      </div>
+      <h3 class="mesh-lesson-title">${esc(l.topic||'Тема не указана')}</h3>
+      ${renderLessonLinkBlock(l)}
+      <div class="mesh-block"><div class="mesh-block-label">Тема занятия</div><div class="mesh-block-text">${esc(l.topic||'Преподаватель пока не указал тему')}</div></div>
+      <div class="mesh-block ${hwText?(status==='done'?'green':'amber'):''}">
+        <div class="mesh-block-label">Что задано</div>
+        <div class="mesh-block-text">${hwText?esc(hwText):'Домашнее задание не задано'}</div>
+        <label class="hw-done-check"><input type="checkbox" ${isDone?'checked':''} onchange="toggleStudentHwDone('${esc(l.id)}',this.checked,false)"><span>Домашнее задание выполнено</span></label>
+      </div>
+      <div class="mesh-block purple"><div class="mesh-block-label">Мой ответ / решение</div>
+        <textarea class="inp" id="stu-ans-${esc(l.id)}" rows="2" placeholder="Напишите ответ или ссылку на работу..." style="margin-top:4px;background:#fff">${esc(studentText)}</textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap"><span style="font-size:11.5px;color:#64748b">${submittedAt?'Отправлено: '+submittedAt:'Ответ ещё не отправлен'}</span><button class="btn sm primary" onclick="saveStudentAnswer('${esc(l.id)}',false)">Сохранить ответ</button></div>
+      </div>
+      ${renderTutorGradeBlock(l)}
+      <div class="mesh-block"><div class="mesh-block-label">Материалы и ссылка от преподавателя</div>
+        ${getHwLink(l)?`<div class="mesh-link-box"><div class="mesh-link-url">${esc(getHwLink(l))}</div><a class="mesh-link-btn" href="${esc(getHwLink(l))}" target="_blank" rel="noopener">🔗 Открыть материалы</a></div>`:`<div class="mesh-block-text" style="color:#64748b">Ссылка на материалы не добавлена</div>`}
+      </div>
+      ${l.notes?`<div class="mesh-block"><div class="mesh-block-label">Заметки преподавателя</div><div class="mesh-block-text">${esc(l.notes)}</div></div>`:''}
+      <div style="margin-top:14px;display:flex;justify-content:flex-end"><button class="btn sm primary" onclick="openStudentLessonBlock('${esc(l.id)}')">Открыть карточку занятия</button></div>
+    </div>`;
+  }
+
+  window.openStudentLessonBlock=function(lessonId){
+    const l=(state.lessons||[]).find(x=>x.id===lessonId); if(!l) return;
+    const hwText=l.homework?.text||''; const status=hwText?(l.homework?.status==='done'?'done':'pending'):'none';
+    const statusLabel=status==='done'?'Выполнено':(status==='pending'?'Ждет выполнения':'Не задано');
+    const isDone=l.homework?.status==='done'; const studentText=l.homework?.studentText||'';
+    const submittedAt=l.homework?.submittedAt?fmtDateTime(l.homework.submittedAt):'';
+    const st=l.status||'planned'; const cancel=String(st).startsWith('cancelled');
+    const root=document.getElementById('modal-root');
+    root.innerHTML=`<div class="mesh-modal-backdrop" onclick="if(event.target===this)document.getElementById('modal-root').innerHTML=''">
+      <div class="mesh-modal-box">
+        <div class="mesh-modal-head">
           <div>
-            <label class="lbl">Название программы</label>
-            <input class="inp" id="pe-name" value="${esc(d.name || '')}" placeholder="Например: Химия, 10 класс">
-          </div>
-          <div>
-            <label class="lbl">Предмет</label>
-            <input class="inp" id="pe-subject" value="${esc(d.subject || '')}" placeholder="Химия">
-          </div>
-          <div class="full">
-            <label class="lbl">Описание</label>
-            <textarea class="inp" id="pe-desc" rows="2">${esc(d.description || '')}</textarea>
-          </div>
-        </div>
-      </div>
-
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-        <div class="sub">
-          Модулей: <b>${modules.length}</b> · Тем: <b>${totalLessons}</b> · Часов: <b>${totalHours}</b>
-        </div>
-        <button class="btn sm primary" onclick="addProgramModule()">+ Добавить раздел (модуль)</button>
-      </div>
-
-      ${modules.map((m, mi) => `
-        <div class="mesh-prog-card">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-            <input class="inp" type="text" value="${esc(m.title || '')}" placeholder="Название раздела"
-                   oninput="updateDraftModule(${mi}, 'title', this.value)" style="font-weight:700">
-            <button class="icon-btn danger" title="Удалить раздел" onclick="removeDraftModule(${mi})">✕</button>
-          </div>
-          ${(m.lessons || []).map((l, li) => `
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-left:14px;flex-wrap:wrap">
-              <input class="inp" type="text" value="${esc(l.title || '')}" placeholder="Тема урока"
-                     oninput="updateDraftLesson(${mi}, ${li}, 'title', this.value)" style="flex:1;min-width:180px">
-              <input class="inp" type="number" min="0" step="0.5" value="${Number(l.hours) || 0}" title="Часы"
-                     oninput="updateDraftLesson(${mi}, ${li}, 'hours', this.value)" style="width:80px;text-align:center">
-              <input class="inp" type="date" value="${esc(l.date || '')}" title="Дата"
-                     oninput="updateDraftLesson(${mi}, ${li}, 'date', this.value)" style="width:145px">
-              <button class="icon-btn danger" title="Удалить тему" onclick="removeDraftLesson(${mi}, ${li})">✕</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+              <span class="mesh-pill subj">${esc(l.subject||'Предмет')}</span>
+              <span class="mesh-pill ${l.type==='trial'?'trial':'regular'}">${l.type==='trial'?'Пробное':'Занятие'}</span>
+              ${st!=='planned'?`<span class="mesh-pill ${cancel?'status-cancel':'status-done'}">${esc(statusText(st))}</span>`:''}
             </div>
-          `).join('')}
-          <button class="btn sm" style="margin-top:4px" onclick="addDraftLesson(${mi})">+ Тема</button>
-        </div>
-      `).join('') || '<div class="empty">Пока нет разделов. Нажмите «+ Добавить раздел» или «Вставить из Word / Excel».</div>'}
-    `;
-  };
-
-  window.addProgramModule = function () {
-    state.draft.modules = state.draft.modules || [];
-    state.draft.modules.push({ id: genId('mod'), title: '', collapsed: false, lessons: [] });
-    syncDraftFields();
-    render();
-  };
-  window.removeDraftModule = function (mi) {
-    state.draft.modules.splice(mi, 1);
-    syncDraftFields();
-    render();
-  };
-  window.addDraftLesson = function (mi) {
-    state.draft.modules[mi].lessons = state.draft.modules[mi].lessons || [];
-    state.draft.modules[mi].lessons.push({ id: genId('les'), title: '', hours: 1, date: '' });
-    syncDraftFields();
-    render();
-  };
-  window.removeDraftLesson = function (mi, li) {
-    state.draft.modules[mi].lessons.splice(li, 1);
-    syncDraftFields();
-    render();
-  };
-  window.updateDraftModule = function (mi, field, val) {
-    state.draft.modules[mi][field] = val;
-  };
-  window.updateDraftLesson = function (mi, li, field, val) {
-    state.draft.modules[mi].lessons[li][field] = field === 'hours' ? (parseFloat(val) || 0) : val;
-  };
-  function syncDraftFields() {
-    const n = document.getElementById('pe-name');
-    const s = document.getElementById('pe-subject');
-    const d = document.getElementById('pe-desc');
-    if (n) state.draft.name = n.value.trim();
-    if (s) state.draft.subject = s.value.trim();
-    if (d) state.draft.description = d.value.trim();
-  }
-
-  window.saveProgramDraft = function () {
-    syncDraftFields();
-    if (!state.draft.name) { toast('Укажите название программы'); return; }
-    state.programs = state.programs || [];
-    const idx = state.programs.findIndex(p => p.id === state.draft.id);
-    if (idx >= 0) state.programs[idx] = state.draft;
-    else state.programs.push(state.draft);
-    window.save();
-    state.programView = 'list';
-    state.draft = null;
-    render();
-    toast('Программа сохранена');
-  };
-
-  window.exportProgramToPdf = function () {
-    syncDraftFields();
-    const d = state.draft;
-    if (!d) return;
-    const rows = (d.modules || []).map((m, mi) => `
-      <tr style="background:#eff6ff;font-weight:700">
-        <td colspan="3">Модуль ${mi + 1}: ${esc(m.title || 'Без названия')}</td>
-      </tr>
-      ${(m.lessons || []).map(l => `
-        <tr>
-          <td>${esc(l.title || '—')}</td>
-          <td style="text-align:center">${Number(l.hours) || 0} ч</td>
-          <td style="text-align:center">${l.date ? fmtDate(l.date) : '—'}</td>
-        </tr>
-      `).join('')}
-    `).join('');
-    const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>${esc(d.name || 'Программа')}</title>
-      <style>body{font:13px/1.5 Arial,sans-serif;padding:24px;color:#111}h1{font-size:20px;margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #ccc;padding:8px}th{background:#f3f4f6}</style></head>
-      <body><h1>${esc(d.name || 'Программа')}</h1><div>${esc(d.subject || '')} ${d.description ? '· ' + esc(d.description) : ''}</div>
-      <table><thead><tr><th>Тема</th><th>Часы</th><th>Дата</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
-    const w = window.open('', '_blank');
-    if (w) { w.document.write(html); w.document.close(); w.print(); }
-  };
-
-  window.viewPrograms = function () {
-    if (state.programView === 'edit' && state.draft) {
-      return window.renderProgramEditor();
-    }
-    const list = state.programs || [];
-    return `
-      <div class="page-head">
-        <div class="title-wrap">
-          <h1>Программы</h1>
-          <div class="sub">Составляйте учебные программы и выгружайте в PDF</div>
-        </div>
-        <div class="actions">
-          <button class="btn" onclick="openProgramBulkModal('replace')">📋 Вставить из Word / Excel</button>
-          <button class="btn primary" onclick="createNewProgramDraft()">+ Новая программа</button>
-        </div>
-      </div>
-      ${list.length ? list.map(p => {
-        const mods = p.modules || [];
-        const lessons = mods.reduce((s, m) => s + (m.lessons || []).length, 0);
-        return `
-          <div class="mesh-prog-card">
-            <div class="mesh-prog-head">
-              <div>
-                <h2>${esc(p.name || 'Без названия')}</h2>
-                ${p.subject ? `<div class="student-muted" style="margin-top:4px">${esc(p.subject)}</div>` : ''}
-              </div>
-              <span class="mesh-pill subj">${mods.length} модулей · ${lessons} тем</span>
-            </div>
-            ${p.description ? `<div class="mesh-prog-desc">${esc(p.description)}</div>` : ''}
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn sm primary" onclick="editProgramById('${esc(p.id)}')">Открыть редактор</button>
-              <button class="btn sm" onclick="editProgramById('${esc(p.id)}', true)">PDF</button>
-              <button class="btn sm danger" onclick="deleteProgramById('${esc(p.id)}')">Удалить</button>
-            </div>
+            <h2>${esc(l.topic||'Карточка занятия')}</h2>
+            <div style="color:#475569;font-size:13px;margin-top:4px">📅 ${fmtDate(l.date)} · ⏰ ${esc(l.startTime||'')}–${esc(l.endTime||'')}</div>
           </div>
-        `;
-      }).join('') : '<div class="empty">Программ пока нет. Нажмите «+ Новая программа» или «Вставить из Word / Excel».</div>'}
-    `;
-  };
-
-  window.createNewProgramDraft = function () {
-    state.draft = {
-      id: genId('prog'),
-      name: '',
-      subject: '',
-      description: '',
-      modules: [],
-      studentIds: []
-    };
-    state.programView = 'edit';
-    render();
-  };
-
-  window.editProgramById = function (id, openPdf) {
-    const p = (state.programs || []).find(x => x.id === id);
-    if (!p) return;
-    state.draft = JSON.parse(JSON.stringify(p));
-    state.draft.modules = state.draft.modules || [];
-    state.programView = 'edit';
-    render();
-    if (openPdf) setTimeout(() => window.exportProgramToPdf(), 100);
-  };
-
-  window.deleteProgramById = function (id) {
-    if (!confirm('Удалить программу?')) return;
-    state.programs = (state.programs || []).filter(p => p.id !== id);
-    window.save();
-    render();
-    toast('Программа удалена');
-  };
-
-  // ---------- 10. ПРОБНИКИ: график тренда + таблица ----------
-  function getResultMetrics(r) {
-    const rubrics = Array.isArray(r.rubrics) ? r.rubrics : [];
-    const sumEarned = rubrics.reduce((s, x) => s + (Number(x.earned) || 0), 0);
-    const sumMax = rubrics.reduce((s, x) => s + (Number(x.max) || 0), 0);
-    let earned = Number(r.totalEarned);
-    if (!isFinite(earned)) earned = Number(r.score);
-    if (!isFinite(earned)) earned = sumEarned;
-    let max = Number(r.totalMax);
-    if (!isFinite(max)) max = Number(r.maxScore);
-    if (!isFinite(max)) max = sumMax;
-    if (!max && earned) max = 100;
-    const pct = max > 0 ? Math.round(earned / max * 100) : 0;
-    return { earned, max, pct, rubrics };
-  }
-
-  function renderExamTrendChart(results) {
-    if (!results.length) return '';
-    const sorted = [...results].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-    const pts = sorted.map(r => {
-      const m = getResultMetrics(r);
-      return {
-        date: r.date || '',
-        title: r.title || r.name || 'Пробник',
-        earned: m.earned,
-        max: m.max,
-        pct: m.pct,
-        ts: r.date ? new Date(r.date).getTime() : 0
-      };
-    });
-
-    const W = 640, H = 260;
-    const padL = 46, padR = 24, padT = 24, padB = 44;
-    const plotW = W - padL - padR;
-    const plotH = H - padT - padB;
-
-    const xs = pts.map(p => p.ts);
-    const minT = Math.min(...xs);
-    const maxT = Math.max(...xs);
-    const sameT = maxT === minT;
-
-    const px = (p, idx) => {
-      if (pts.length === 1) return padL + plotW / 2;
-      if (sameT) return padL + (idx * plotW / (pts.length - 1));
-      return padL + ((p.ts - minT) / (maxT - minT)) * plotW;
-    };
-    const py = (pct) => padT + (100 - Math.max(0, Math.min(100, pct))) / 100 * plotH;
-
-    let regLine = '', trendText = '';
-    if (pts.length >= 2) {
-      const n = pts.length;
-      const xVals = pts.map((p, i) => sameT ? i : ((p.ts - minT) / (maxT - minT)));
-      const yVals = pts.map(p => p.pct);
-      const mx = xVals.reduce((a, b) => a + b, 0) / n;
-      const my = yVals.reduce((a, b) => a + b, 0) / n;
-      let num = 0, den = 0;
-      for (let i = 0; i < n; i++) {
-        num += (xVals[i] - mx) * (yVals[i] - my);
-        den += (xVals[i] - mx) * (xVals[i] - mx);
-      }
-      const slope = den !== 0 ? num / den : 0;
-      const intercept = my - slope * mx;
-      const y1 = Math.max(0, Math.min(100, intercept));
-      const y2 = Math.max(0, Math.min(100, intercept + slope));
-      regLine = `<line x1="${padL}" y1="${py(y1)}" x2="${padL + plotW}" y2="${py(y2)}" stroke="#f97316" stroke-width="2" stroke-dasharray="6 5" />`;
-      const daysSpan = !sameT && maxT > minT ? (maxT - minT) / 86400000 : 0;
-      if (daysSpan > 0) {
-        const perMonth = slope / daysSpan * 30;
-        trendText = `Тренд: ${perMonth >= 0 ? '+' : ''}${perMonth.toFixed(1)}% в месяц`;
-      } else {
-        trendText = `Тренд: ${slope >= 0 ? '+' : ''}${slope.toFixed(1)}% между пробниками`;
-      }
-    }
-
-    const polyPoints = pts.map((p, i) => `${px(p, i)},${py(p.pct)}`).join(' ');
-    const grid = [0, 25, 50, 75, 100].map(v => {
-      const y = py(v);
-      return `
-        <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />
-        <text x="${padL - 8}" y="${y + 4}" font-size="10" fill="#94a3b8" text-anchor="end">${v}%</text>
-      `;
-    }).join('');
-
-    const pointsSvg = pts.map((p, i) => {
-      const cx = px(p, i), cy = py(p.pct);
-      const dateLabel = p.date ? fmtDate(p.date).slice(0, 5) : '';
-      const labelY = cy > 36 ? cy - 10 : cy + 16;
-      return `
-        <circle cx="${cx}" cy="${cy}" r="5" fill="#1d4ed8" stroke="#fff" stroke-width="2">
-          <title>${esc(p.title)} · ${fmtDate(p.date)} · ${p.earned}/${p.max} (${p.pct}%)</title>
-        </circle>
-        <text x="${cx}" y="${labelY}" font-size="10" fill="#1d4ed8" text-anchor="middle" font-weight="600">${p.earned}б · ${p.pct}%</text>
-        ${dateLabel ? `<text x="${cx}" y="${H - 18}" font-size="10" fill="#64748b" text-anchor="middle">${dateLabel}</text>` : ''}
-      `;
-    }).join('');
-
-    return `
-      <div class="exam-chart-wrap">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
-          <h3>Динамика результатов пробников</h3>
-          <span style="font-size:12px;color:#64748b">${trendText || 'Добавьте минимум 2 пробника для линии тренда'}</span>
+          <button class="mesh-modal-close" onclick="document.getElementById('modal-root').innerHTML=''">✕</button>
         </div>
-        <svg class="exam-chart-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-          ${grid}
-          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#cbd5e1" />
-          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#cbd5e1" />
-          ${pts.length >= 2 ? `<polyline points="${polyPoints}" fill="none" stroke="#93c5fd" stroke-width="2" />` : ''}
-          ${regLine}
-          ${pointsSvg}
-        </svg>
-        <div style="display:flex;gap:16px;font-size:11.5px;color:#64748b;margin-top:6px;flex-wrap:wrap">
-          <span><span style="display:inline-block;width:16px;height:2px;background:#93c5fd;vertical-align:middle;margin-right:5px"></span>баллы по датам</span>
-          <span><span style="display:inline-block;width:16px;height:0;border-top:2px dashed #f97316;vertical-align:middle;margin-right:5px"></span>линейный тренд</span>
-        </div>
-      </div>
-    `;
-  }
-
-  function renderExamAnalysisHTML(studentId) {
-    const results = (state.results || []).filter(r => r && r.studentId === studentId);
-    if (!results.length) {
-      return `<div class="empty">Пробных экзаменов пока нет. Нажмите «+ Добавить результат», чтобы внести первый пробник.</div>`;
-    }
-    const sortedDesc = [...results].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    const chart = renderExamTrendChart(results);
-
-    const cards = sortedDesc.map(r => {
-      const m = getResultMetrics(r);
-      const rubrics = m.rubrics;
-      return `
-        <div class="mesh-res-card">
-          <div class="mesh-res-head">
-            <div>
-              <h3 class="mesh-res-title">${esc(r.title || r.name || 'Пробный экзамен')}</h3>
-              <div class="mesh-res-sub">${r.date ? fmtDate(r.date) : ''}${r.subject ? ' · ' + esc(r.subject) : ''}</div>
-            </div>
-            <div class="mesh-res-score">
-              <div class="num">${m.earned} / ${m.max}</div>
-              <div class="pct">${m.pct}%</div>
-            </div>
-          </div>
-          ${rubrics.length ? `
-            <div style="overflow-x:auto;margin-top:10px">
-              <table class="rubric-table">
-                <thead>
-                  <tr>
-                    <th style="width:80px">Задание</th>
-                    <th>Тема / проверяемый элемент</th>
-                    <th style="width:90px;text-align:center">Балл</th>
-                    <th style="width:90px;text-align:center">Максимум</th>
-                    <th style="width:80px;text-align:center">%</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${rubrics.map((rb, ri) => {
-                    const e = Number(rb.earned) || 0;
-                    const mx = Number(rb.max) || 0;
-                    const p = mx > 0 ? Math.round(e / mx * 100) : 0;
-                    const color = p >= 80 ? '#16a34a' : (p >= 50 ? '#d97706' : '#dc2626');
-                    return `
-                      <tr>
-                        <td>${esc(rb.task || ('№ ' + (ri + 1)))}</td>
-                        <td>${esc(rb.topic || '—')}</td>
-                        <td style="text-align:center;font-weight:600">${e}</td>
-                        <td style="text-align:center">${mx}</td>
-                        <td style="text-align:center;font-weight:600;color:${color}">${p}%</td>
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
-          ` : `<div class="student-muted" style="margin-top:8px">Таблица заданий не заполнена</div>`}
-          ${r.notes ? `
-            <div class="mesh-block" style="margin-top:12px">
-              <div class="mesh-block-label">Комментарий преподавателя</div>
-              <div class="mesh-block-text">${esc(r.notes)}</div>
-            </div>
-          ` : ''}
-          <div style="margin-top:10px;text-align:right">
-            <button class="btn sm" onclick="openResultModal('${esc(studentId)}', '${esc(r.id)}')">Редактировать</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    return chart + cards;
-  }
-
-  window.renderStudentAnalyticsTab = function (s) {
-    return `
-      <div class="student-section-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
-        <h2 style="margin:0">Результаты и анализ пробных экзаменов</h2>
-        <button class="btn primary sm" onclick="openResultModal('${esc(s.id)}')">+ Добавить результат</button>
-      </div>
-      ${renderExamAnalysisHTML(s.id)}
-    `;
-  };
-
-  window.renderStudentBoardsTab = function () {
-    return '';
-  };
-
-  // ---------- 11. Модалка пробника ----------
-  let _resultRubricRows = [];
-  function renderResultRubricRows() {
-    return _resultRubricRows.map((row, i) => `
-      <tr data-rrow="${i}">
-        <td><input class="inp r-task" value="№ ${i + 1}" readonly></td>
-        <td><input class="inp r-topic" value="${esc(row.topic || '')}" placeholder="Тема / проверяемый элемент"></td>
-        <td><input class="inp r-earned" type="number" min="0" step="0.5" value="${Number(row.earned) || 0}" style="width:72px"></td>
-        <td><input class="inp r-max" type="number" min="0" step="0.5" value="${Number(row.max) || 1}" style="width:72px"></td>
-        <td><button class="icon-btn danger" type="button" onclick="removeResultRubricRow(${i})">×</button></td>
-      </tr>
-    `).join('');
-  }
-  window.removeResultRubricRow = function (idx) {
-    syncResultRowsFromDom();
-    _resultRubricRows.splice(idx, 1);
-    if (!_resultRubricRows.length) _resultRubricRows.push({ topic: '', earned: 0, max: 1 });
-    const tb = document.getElementById('result-rubric-tbody');
-    if (tb) tb.innerHTML = renderResultRubricRows();
-  };
-  window.addResultRubricRow = function () {
-    syncResultRowsFromDom();
-    _resultRubricRows.push({ topic: '', earned: 0, max: 1 });
-    const tb = document.getElementById('result-rubric-tbody');
-    if (tb) tb.innerHTML = renderResultRubricRows();
-  };
-  function syncResultRowsFromDom() {
-    const tb = document.getElementById('result-rubric-tbody');
-    if (!tb) return;
-    _resultRubricRows = [...tb.querySelectorAll('tr')].map((tr, i) => ({
-      task: '№ ' + (i + 1),
-      topic: tr.querySelector('.r-topic')?.value.trim() || '',
-      earned: Math.max(0, Number(tr.querySelector('.r-earned')?.value) || 0),
-      max: Math.max(0, Number(tr.querySelector('.r-max')?.value) || 1)
-    }));
-  }
-
-  window.openResultModal = function (studentId, resultId) {
-    const existing = resultId ? (state.results || []).find(r => r.id === resultId) : null;
-    const r = existing ? JSON.parse(JSON.stringify(existing)) : {
-      id: 'res_' + Date.now().toString(36),
-      studentId,
-      title: '',
-      date: new Date().toISOString().slice(0, 10),
-      subject: '',
-      notes: '',
-      rubrics: [{ task: '№ 1', topic: '', earned: 0, max: 1 }]
-    };
-    _resultRubricRows = Array.isArray(r.rubrics) && r.rubrics.length
-      ? r.rubrics.map((x, i) => ({ task: '№ ' + (i + 1), topic: x.topic || '', earned: Number(x.earned) || 0, max: Number(x.max) || 1 }))
-      : [{ topic: '', earned: 0, max: 1 }];
-
-    const root = document.getElementById('modal-root');
-    root.innerHTML = `
-      <div class="mesh-modal-backdrop" onclick="if(event.target===this)document.getElementById('modal-root').innerHTML=''">
-        <div class="mesh-modal-box" style="max-width:760px">
-          <div class="mesh-modal-head">
-            <h2>${existing ? 'Редактировать пробник' : 'Новый пробный экзамен'}</h2>
-            <button class="mesh-modal-close" onclick="document.getElementById('modal-root').innerHTML=''">✕</button>
-          </div>
-          <div class="form-grid">
-            <div>
-              <label class="lbl">Название пробника</label>
-              <input class="inp" id="res-title" value="${esc(r.title || r.name || '')}" placeholder="Например: Пробник ЕГЭ № 1">
-            </div>
-            <div>
-              <label class="lbl">Дата</label>
-              <input class="inp" id="res-date" type="date" value="${esc(r.date || '')}">
-            </div>
-            <div>
-              <label class="lbl">Предмет</label>
-              <input class="inp" id="res-subject" value="${esc(r.subject || '')}" placeholder="Химия / Биология">
-            </div>
-            <div>
-              <label class="lbl">Комментарий</label>
-              <input class="inp" id="res-notes" value="${esc(r.notes || '')}" placeholder="Общий комментарий">
-            </div>
-          </div>
-
-          <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px">
-            <label class="lbl" style="margin:0">Задания и баллы</label>
-            <button type="button" class="btn sm" onclick="addResultRubricRow()">+ Добавить задание</button>
-          </div>
-          <div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px">
-            <table class="rubric-table">
-              <thead>
-                <tr>
-                  <th style="width:70px">№</th>
-                  <th>Тема / проверяемый элемент</th>
-                  <th style="width:80px">Балл</th>
-                  <th style="width:80px">Макс</th>
-                  <th style="width:36px"></th>
-                </tr>
-              </thead>
-              <tbody id="result-rubric-tbody">
-                ${renderResultRubricRows()}
-              </tbody>
-            </table>
-          </div>
-
-          <div class="modal-actions">
-            ${existing ? `<button class="btn danger" onclick="deleteResult('${esc(r.id)}')">Удалить</button>` : ''}
-            <div style="flex:1"></div>
-            <button class="btn" onclick="document.getElementById('modal-root').innerHTML=''">Отмена</button>
-            <button class="btn primary" onclick="saveResultFromModal('${esc(r.id)}', '${esc(studentId)}')">Сохранить результат</button>
-          </div>
-        </div>
-      </div>
-    `;
-  };
-
-  window.deleteResult = function (resultId) {
-    if (!confirm('Удалить этот результат пробника?')) return;
-    state.results = (state.results || []).filter(r => r.id !== resultId);
-    window.save();
-    document.getElementById('modal-root').innerHTML = '';
-    render();
-    toast('Результат удалён');
-  };
-
-  window.saveResultFromModal = function (resultId, studentId) {
-    syncResultRowsFromDom();
-    const title = (document.getElementById('res-title').value || '').trim() || 'Пробный экзамен';
-    const date = document.getElementById('res-date').value || new Date().toISOString().slice(0, 10);
-    const subject = (document.getElementById('res-subject').value || '').trim();
-    const notes = (document.getElementById('res-notes').value || '').trim();
-    const rubrics = _resultRubricRows.filter(x => x.topic || x.max > 0).map((x, i) => ({
-      task: '№ ' + (i + 1),
-      topic: x.topic || '',
-      earned: Number(x.earned) || 0,
-      max: Number(x.max) || 1
-    }));
-    const totalEarned = rubrics.reduce((s, x) => s + x.earned, 0);
-    const totalMax = rubrics.reduce((s, x) => s + x.max, 0);
-    const obj = {
-      id: resultId || ('res_' + Date.now().toString(36)),
-      studentId,
-      title, date, subject, notes,
-      rubrics,
-      totalEarned, totalMax,
-      score: totalEarned, maxScore: totalMax
-    };
-    state.results = state.results || [];
-    const idx = state.results.findIndex(r => r.id === obj.id);
-    if (idx >= 0) state.results[idx] = obj;
-    else state.results.push(obj);
-    window.save();
-    document.getElementById('modal-root').innerHTML = '';
-    render();
-    toast('Результат сохранён ✓');
-  };
-
-  // ---------- 12. КАБИНЕТ УЧЕНИКА ----------
-  let studentFilter = 'all';
-  let studentCalYear = 2026;
-  let studentCalMonth = 11;
-  let studentSelectedDate = '';
-
-  function getStudentLessons() {
-    const stu = currentUser();
-    if (!stu) return [];
-    return (state.lessons || [])
-      .filter(l => l && l.studentId === stu.id)
-      .sort((a, b) => (b.date + b.startTime).localeCompare(a.date + a.startTime));
-  }
-
-  window.toggleStudentHwDone = function (lessonId, checked, fromModal) {
-    const l = (state.lessons || []).find(x => x.id === lessonId);
-    if (!l) return;
-    l.homework = l.homework || {};
-    l.homework.status = checked ? 'done' : 'pending';
-    l.homework.submittedAt = new Date().toISOString();
-    window.save();
-    render();
-    if (fromModal) openStudentLessonBlock(lessonId);
-    toast(checked ? 'Отмечено как выполненное ✓' : 'Отметка о выполнении снята');
-  };
-
-  window.saveStudentAnswer = function (lessonId, fromModal) {
-    const textareaId = fromModal ? ('stu-ans-modal-' + lessonId) : ('stu-ans-' + lessonId);
-    const el = document.getElementById(textareaId);
-    if (!el) return;
-    const val = el.value.trim();
-    const l = (state.lessons || []).find(x => x.id === lessonId);
-    if (!l) return;
-    l.homework = l.homework || {};
-    l.homework.studentText = val;
-    l.homework.submittedAt = new Date().toISOString();
-    window.save();
-    render();
-    if (fromModal) openStudentLessonBlock(lessonId);
-    toast('Ответ сохранён ✓');
-  };
-
-  function renderTutorGradeBlock(l) {
-    const hw = l.homework || {};
-    if (!hw.grade && !hw.gradeComment && !hw.gradedAt) return '';
-    return `
-      <div class="mesh-block green">
-        <div class="mesh-block-label">Оценка преподавателя${hw.gradedAt ? ' · ' + fmtDateTime(hw.gradedAt) : ''}</div>
-        ${hw.grade ? `<div style="font-size:15px;font-weight:700;color:#15803d">Оценка: ${esc(hw.grade)}</div>` : ''}
-        ${hw.gradeComment ? `<div class="mesh-block-text" style="margin-top:4px">${esc(hw.gradeComment)}</div>` : ''}
-      </div>
-    `;
-  }
-
-  function renderMeshLessonCard(l) {
-    const link = getLessonLink(l);
-    const hwText = l.homework?.text || '';
-    const status = hwText ? (l.homework?.status === 'done' ? 'done' : 'pending') : 'none';
-    const statusLabel = status === 'done' ? 'Выполнено' : (status === 'pending' ? 'Ждет выполнения' : 'Не задано');
-    const isDone = l.homework?.status === 'done';
-    const studentText = l.homework?.studentText || '';
-    const submittedAt = l.homework?.submittedAt ? fmtDateTime(l.homework.submittedAt) : '';
-
-    return `
-      <div class="mesh-lesson-card" data-lesson-id="${esc(l.id)}">
-        <div class="mesh-lesson-top">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <span class="mesh-pill subj">${esc(l.subject || 'Предмет')}</span>
-            <span class="mesh-pill ${l.type === 'trial' ? 'trial' : 'regular'}">${l.type === 'trial' ? 'Пробное' : 'Занятие'}</span>
-            <span style="font-size:13px;color:#475569;font-weight:500">📅 ${fmtDate(l.date)} · ${esc(l.startTime || '')}–${esc(l.endTime || '')}</span>
-          </div>
-          <span class="mesh-pill status-${status}">${statusLabel}</span>
-        </div>
-        <h3 class="mesh-lesson-title">${esc(l.topic || 'Тема не указана')}</h3>
-        <div class="mesh-block">
-          <div class="mesh-block-label">Тема занятия</div>
-          <div class="mesh-block-text">${esc(l.topic || 'Преподаватель пока не указал тему')}</div>
-        </div>
-        <div class="mesh-block ${hwText ? (status === 'done' ? 'green' : 'amber') : ''}">
+        ${renderLessonLinkBlock(l)}
+        <div class="mesh-block"><div class="mesh-block-label">Тема занятия</div><div class="mesh-block-text">${esc(l.topic||'Преподаватель пока не указал тему')}</div></div>
+        <div class="mesh-block ${hwText?(status==='done'?'green':'amber'):''}">
           <div class="mesh-block-label">Что задано</div>
-          <div class="mesh-block-text">${hwText ? esc(hwText) : 'Домашнее задание не задано'}</div>
-          <label class="hw-done-check">
-            <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleStudentHwDone('${esc(l.id)}', this.checked, false)">
-            <span>Домашнее задание выполнено</span>
-          </label>
+          <div class="mesh-block-text">${hwText?esc(hwText):'Домашнее задание не задано'}</div>
+          <label class="hw-done-check"><input type="checkbox" ${isDone?'checked':''} onchange="toggleStudentHwDone('${esc(l.id)}',this.checked,true)"><span>Домашнее задание выполнено</span></label>
         </div>
-        <div class="mesh-block purple">
-          <div class="mesh-block-label">Мой ответ / решение</div>
-          <textarea class="inp" id="stu-ans-${esc(l.id)}" rows="2" placeholder="Напишите ответ, решение или ссылку на выполненную работу..." style="margin-top:4px;background:#fff">${esc(studentText)}</textarea>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap">
-            <span style="font-size:11.5px;color:#64748b">${submittedAt ? 'Отправлено: ' + submittedAt : 'Ответ ещё не отправлен'}</span>
-            <button class="btn sm primary" onclick="saveStudentAnswer('${esc(l.id)}', false)">Сохранить ответ</button>
-          </div>
+        <div class="mesh-block purple"><div class="mesh-block-label">Мой ответ / решение</div>
+          <textarea class="inp" id="stu-ans-modal-${esc(l.id)}" rows="3" placeholder="Напишите ответ или ссылку на работу..." style="margin-top:4px;background:#fff">${esc(studentText)}</textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap"><span style="font-size:11.5px;color:#64748b">${submittedAt?'Отправлено: '+submittedAt:'Ответ ещё не отправлен'}</span><button class="btn sm primary" onclick="saveStudentAnswer('${esc(l.id)}',true)">Сохранить ответ</button></div>
         </div>
         ${renderTutorGradeBlock(l)}
-        <div class="mesh-block">
-          <div class="mesh-block-label">Материалы и ссылка от преподавателя</div>
-          ${link ? `
-            <div class="mesh-link-box">
-              <div class="mesh-link-url">${esc(link)}</div>
-              <a class="mesh-link-btn" href="${esc(link)}" target="_blank" rel="noopener">🔗 Открыть материалы</a>
-            </div>
-          ` : `<div class="mesh-block-text" style="color:#64748b">Ссылка на материалы не добавлена</div>`}
+        <div class="mesh-block"><div class="mesh-block-label">Материалы и ссылка от преподавателя</div>
+          ${getHwLink(l)?`<div class="mesh-link-box"><div class="mesh-link-url">${esc(getHwLink(l))}</div><a class="mesh-link-btn" href="${esc(getHwLink(l))}" target="_blank" rel="noopener">🔗 Открыть материалы</a></div>`:`<div class="mesh-block-text" style="color:#64748b">Ссылка на материалы не добавлена</div>`}
         </div>
-        ${l.notes ? `
-          <div class="mesh-block">
-            <div class="mesh-block-label">Заметки преподавателя</div>
-            <div class="mesh-block-text">${esc(l.notes)}</div>
-          </div>
-        ` : ''}
-        <div style="margin-top:14px;display:flex;justify-content:flex-end">
-          <button class="btn sm primary" onclick="openStudentLessonBlock('${esc(l.id)}')">Открыть карточку занятия</button>
-        </div>
-      </div>
-    `;
-  }
-
-  window.openStudentLessonBlock = function (lessonId) {
-    const l = (state.lessons || []).find(x => x.id === lessonId);
-    if (!l) return;
-    const link = getLessonLink(l);
-    const hwText = l.homework?.text || '';
-    const status = hwText ? (l.homework?.status === 'done' ? 'done' : 'pending') : 'none';
-    const statusLabel = status === 'done' ? 'Выполнено' : (status === 'pending' ? 'Ждет выполнения' : 'Не задано');
-    const isDone = l.homework?.status === 'done';
-    const studentText = l.homework?.studentText || '';
-    const submittedAt = l.homework?.submittedAt ? fmtDateTime(l.homework.submittedAt) : '';
-
-    const root = document.getElementById('modal-root');
-    root.innerHTML = `
-      <div class="mesh-modal-backdrop" onclick="if(event.target===this)document.getElementById('modal-root').innerHTML=''">
-        <div class="mesh-modal-box">
-          <div class="mesh-modal-head">
-            <div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-                <span class="mesh-pill subj">${esc(l.subject || 'Предмет')}</span>
-                <span class="mesh-pill ${l.type === 'trial' ? 'trial' : 'regular'}">${l.type === 'trial' ? 'Пробное' : 'Занятие'}</span>
-                <span class="mesh-pill status-${status}">${statusLabel}</span>
-              </div>
-              <h2>${esc(l.topic || 'Карточка занятия')}</h2>
-              <div style="color:#475569;font-size:13px;margin-top:4px">
-                📅 ${fmtDate(l.date)} · ⏰ ${esc(l.startTime || '')}–${esc(l.endTime || '')}
-              </div>
-            </div>
-            <button class="mesh-modal-close" onclick="document.getElementById('modal-root').innerHTML=''">✕</button>
-          </div>
-          <div class="mesh-block">
-            <div class="mesh-block-label">Тема занятия</div>
-            <div class="mesh-block-text">${esc(l.topic || 'Преподаватель пока не указал тему')}</div>
-          </div>
-          <div class="mesh-block ${hwText ? (status === 'done' ? 'green' : 'amber') : ''}">
-            <div class="mesh-block-label">Что задано</div>
-            <div class="mesh-block-text">${hwText ? esc(hwText) : 'Домашнее задание не задано'}</div>
-            <label class="hw-done-check">
-              <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleStudentHwDone('${esc(l.id)}', this.checked, true)">
-              <span>Домашнее задание выполнено</span>
-            </label>
-          </div>
-          <div class="mesh-block purple">
-            <div class="mesh-block-label">Мой ответ / решение</div>
-            <textarea class="inp" id="stu-ans-modal-${esc(l.id)}" rows="3" placeholder="Напишите ответ, решение или ссылку на выполненную работу..." style="margin-top:4px;background:#fff">${esc(studentText)}</textarea>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap">
-              <span style="font-size:11.5px;color:#64748b">${submittedAt ? 'Отправлено: ' + submittedAt : 'Ответ ещё не отправлен'}</span>
-              <button class="btn sm primary" onclick="saveStudentAnswer('${esc(l.id)}', true)">Сохранить ответ</button>
-            </div>
-          </div>
-          ${renderTutorGradeBlock(l)}
-          <div class="mesh-block">
-            <div class="mesh-block-label">Материалы и ссылка от преподавателя</div>
-            ${link ? `
-              <div class="mesh-link-box">
-                <div class="mesh-link-url">${esc(link)}</div>
-                <a class="mesh-link-btn" href="${esc(link)}" target="_blank" rel="noopener">🔗 Открыть материалы</a>
-              </div>
-            ` : `<div class="mesh-block-text" style="color:#64748b">Ссылка на материалы не добавлена</div>`}
-          </div>
-          ${l.notes ? `
-            <div class="mesh-block">
-              <div class="mesh-block-label">Заметки преподавателя</div>
-              <div class="mesh-block-text">${esc(l.notes)}</div>
-            </div>
-          ` : ''}
-        </div>
-      </div>
-    `;
+        ${l.notes?`<div class="mesh-block"><div class="mesh-block-label">Заметки преподавателя</div><div class="mesh-block-text">${esc(l.notes)}</div></div>`:''}
+      </div></div>`;
   };
 
-  function renderStudentScheduleTab(lessons) {
-    const filtered = lessons.filter(l => {
-      if (studentSelectedDate && l.date !== studentSelectedDate) return false;
-      if (studentFilter === 'hw') return !!(l.homework && l.homework.text);
-      if (studentFilter === 'done') return !!(l.homework && l.homework.text && l.homework.status === 'done');
-      return true;
-    });
-    return `
-      <div class="student-section-head">
-        <h2>Занятия и домашние задания</h2>
-        <div class="student-filter-tabs">
-          <button class="${studentFilter === 'all' ? 'active' : ''}" onclick="setStudentFilter('all')">Все</button>
-          <button class="${studentFilter === 'hw' ? 'active' : ''}" onclick="setStudentFilter('hw')">С ДЗ</button>
-          <button class="${studentFilter === 'done' ? 'active' : ''}" onclick="setStudentFilter('done')">Выполненные</button>
-        </div>
-      </div>
-      ${studentSelectedDate ? `
-        <div style="margin-bottom:10px">
-          <button class="btn sm" onclick="studentSelectedDate='';render()">← Показать все даты</button>
-          <span style="margin-left:8px;font-size:13px;color:#475569">Выбрана дата: <b>${fmtDate(studentSelectedDate)}</b></span>
-        </div>
-      ` : ''}
-      ${filtered.length ? filtered.map(renderMeshLessonCard).join('') : `<div class="empty">Занятий пока нет</div>`}
-    `;
+  function renderStudentScheduleTab(lessons){
+    const filtered=lessons.filter(l=>{ if(studentSelectedDate&&l.date!==studentSelectedDate) return false; if(studentFilter==='hw') return !!(l.homework&&l.homework.text); if(studentFilter==='done') return !!(l.homework&&l.homework.text&&l.homework.status==='done'); return true; });
+    return `<div class="student-section-head"><h2>Занятия и домашние задания</h2>
+      <div class="student-filter-tabs">
+        <button class="${studentFilter==='all'?'active':''}" onclick="setStudentFilter('all')">Все</button>
+        <button class="${studentFilter==='hw'?'active':''}" onclick="setStudentFilter('hw')">С ДЗ</button>
+        <button class="${studentFilter==='done'?'active':''}" onclick="setStudentFilter('done')">Выполненные</button>
+      </div></div>
+      ${studentSelectedDate?`<div style="margin-bottom:10px"><button class="btn sm" onclick="studentSelectedDate='';render()">← Показать все даты</button><span style="margin-left:8px;font-size:13px;color:#475569">Выбрана дата: <b>${fmtDate(studentSelectedDate)}</b></span></div>`:''}
+      ${filtered.length?filtered.map(renderMeshLessonCard).join(''):`<div class="empty">Занятий пока нет</div>`}`;
   }
-
-  function renderStudentHwResultsTab(lessons) {
-    const checked = lessons.filter(l => l.homework && (l.homework.gradedAt || l.homework.grade || l.homework.gradeComment));
-    if (!checked.length) {
-      return `<div class="empty">Проверенных домашних заданий пока нет. Как только преподаватель оценит работу, результат появится здесь.</div>`;
-    }
-    return `
-      <div class="student-section-head">
-        <h2>Результаты домашних заданий</h2>
-        <span class="student-muted">${checked.length} проверено</span>
-      </div>
-      ${checked.map(l => {
-        const hw = l.homework || {};
-        return `
-          <div class="mesh-lesson-card">
-            <div class="mesh-lesson-top">
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <span class="mesh-pill subj">${esc(l.subject || 'Предмет')}</span>
-                <span style="font-size:13px;color:#475569;font-weight:500">📅 ${fmtDate(l.date)} · ${esc(l.startTime || '')}–${esc(l.endTime || '')}</span>
-              </div>
-              <span class="mesh-pill status-done">Проверено</span>
-            </div>
-            <h3 class="mesh-lesson-title">${esc(l.topic || 'Занятие')}</h3>
-            <div class="mesh-block">
-              <div class="mesh-block-label">Что было задано</div>
-              <div class="mesh-block-text">${hw.text ? esc(hw.text) : '—'}</div>
-            </div>
-            <div class="mesh-block purple">
-              <div class="mesh-block-label">Мой ответ</div>
-              <div class="mesh-block-text">${hw.studentText ? esc(hw.studentText) : 'Текстовый ответ не указан'}</div>
-            </div>
-            <div class="mesh-block green">
-              <div class="mesh-block-label">Оценка преподавателя${hw.gradedAt ? ' · ' + fmtDateTime(hw.gradedAt) : ''}</div>
-              ${hw.grade ? `<div style="font-size:16px;font-weight:700;color:#15803d">${esc(hw.grade)}</div>` : ''}
-              ${hw.gradeComment ? `<div class="mesh-block-text" style="margin-top:4px">${esc(hw.gradeComment)}</div>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('')}
-    `;
+  function renderStudentHwResultsTab(lessons){
+    const checked=lessons.filter(l=>l.homework&&(l.homework.gradedAt||l.homework.grade||l.homework.gradeComment));
+    if(!checked.length) return `<div class="empty">Проверенных домашних заданий пока нет. Как только преподаватель оценит работу, результат появится здесь.</div>`;
+    return `<div class="student-section-head"><h2>Результаты домашних заданий</h2><span class="student-muted">${checked.length} проверено</span></div>
+      ${checked.map(l=>{ const hw=l.homework||{}; return `<div class="mesh-lesson-card">
+        <div class="mesh-lesson-top"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="mesh-pill subj">${esc(l.subject||'Предмет')}</span><span style="font-size:13px;color:#475569;font-weight:500">📅 ${fmtDate(l.date)} · ${esc(l.startTime||'')}–${esc(l.endTime||'')}</span></div><span class="mesh-pill status-done">Проверено</span></div>
+        <h3 class="mesh-lesson-title">${esc(l.topic||'Занятие')}</h3>
+        <div class="mesh-block"><div class="mesh-block-label">Что было задано</div><div class="mesh-block-text">${hw.text?esc(hw.text):'—'}</div></div>
+        <div class="mesh-block purple"><div class="mesh-block-label">Мой ответ</div><div class="mesh-block-text">${hw.studentText?esc(hw.studentText):'Текстовый ответ не указан'}</div></div>
+        <div class="mesh-block green"><div class="mesh-block-label">Оценка преподавателя${hw.gradedAt?' · '+fmtDateTime(hw.gradedAt):''}</div>${hw.grade?`<div style="font-size:16px;font-weight:700;color:#15803d">${esc(hw.grade)}</div>`:''}${hw.gradeComment?`<div class="mesh-block-text" style="margin-top:4px">${esc(hw.gradeComment)}</div>`:''}</div>
+      </div>`; }).join('')}`;
   }
-
-  function renderStudentProgramsTab(programs) {
-    if (!programs.length) {
-      return `<div class="empty">Программы пока не назначены. Преподаватель скоро добавит.</div>`;
-    }
-    return `
-      <div class="student-section-head">
-        <h2>Мои программы обучения</h2>
-        <span class="student-muted">${programs.length} программ(ы)</span>
-      </div>
-      ${programs.map(p => {
-        const modules = p.modules || [];
-        const totalLessons = modules.reduce((s, m) => s + (m.lessons || []).length, 0);
-        const totalHours = modules.reduce((s, m) => s + (m.lessons || []).reduce((ss, l) => ss + (Number(l.hours) || 0), 0), 0);
-        return `
-          <div class="mesh-prog-card">
-            <div class="mesh-prog-head">
-              <div>
-                <h2>${esc(p.name || 'Программа')}</h2>
-                ${p.subject ? `<div class="student-muted" style="margin-top:4px">${esc(p.subject)}</div>` : ''}
-              </div>
-              <span class="mesh-pill subj">${modules.length} модулей · ${totalLessons} уроков · ${totalHours} ч</span>
-            </div>
-            ${p.description ? `<div class="mesh-prog-desc">${esc(p.description)}</div>` : ''}
-            ${modules.length ? modules.map((m, mi) => `
-              <div class="mesh-mod-block">
-                <h3 class="mesh-mod-title">Модуль ${mi + 1}: ${esc(m.title || 'Без названия')}</h3>
-                ${(m.lessons || []).length ? (m.lessons || []).map(l => `
-                  <div class="mesh-mod-lesson">
-                    <span class="dot">•</span>
-                    <span class="t">${esc(l.title || 'Урок')}</span>
-                    <span class="h">${Number(l.hours) || 0} ч</span>
-                    ${l.date ? `<span class="d">${fmtDate(l.date)}</span>` : ''}
-                  </div>
-                `).join('') : `<div class="student-muted">Уроков в модуле пока нет</div>`}
-              </div>
-            `).join('') : `<div class="student-muted">В программе пока нет модулей</div>`}
-          </div>
-        `;
-      }).join('')}
-    `;
+  function renderStudentProgramsTab(programs, stu){
+    if(!programs.length) return `<div class="empty">Программы пока не назначены. Преподаватель скоро добавит.</div>`;
+    return `<div class="student-section-head"><h2>Мои программы обучения</h2><span class="student-muted">${programs.length} программ(ы)</span></div>
+      ${programs.map(p=>{
+        const mods=p.modules||[]; const totalLessons=mods.reduce((s,m)=>s+(m.lessons||[]).length,0);
+        const totalHours=mods.reduce((s,m)=>s+(m.lessons||[]).reduce((ss,l)=>ss+(Number(l.hours)||0),0),0);
+        const stats=programStats(p, stu.id); const color=progressColor(stats.pct);
+        return `<div class="mesh-prog-card">
+          <div class="mesh-prog-head"><div><h2>${esc(p.name||'Программа')}</h2>${p.subject?`<div class="student-muted" style="margin-top:4px">${esc(p.subject)}</div>`:''}</div><span class="mesh-pill subj">${mods.length} модулей · ${totalLessons} уроков · ${totalHours} ч</span></div>
+          ${p.description?`<div class="mesh-prog-desc">${esc(p.description)}</div>`:''}
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:${color}"><span>Прогресс программы</span><span>${stats.pct}% (${stats.done}/${stats.total})</span></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${stats.pct}%;background:${color}"></div></div>
+          ${mods.map((m,mi)=>`<div class="mesh-mod-block"><h3 class="mesh-mod-title">Модуль ${mi+1}: ${esc(m.title||'Без названия')}</h3>
+            ${(m.lessons||[]).length?(m.lessons||[]).map(l=>{ const done=isTopicDone(l.title,p,stu.id); return `<div class="mesh-mod-lesson ${done?'done':''}"><span>${done?'✓':'•'}</span><span class="t">${esc(l.title||'Урок')}</span><span class="h">${Number(l.hours)||0} ч</span>${l.date?`<span class="d">${fmtDate(l.date)}</span>`:''}</div>`; }).join(''):`<div class="student-muted">Уроков в модуле пока нет</div>`}
+          </div>`).join('')}
+        </div>`;
+      }).join('')}`;
   }
-
-  function renderStudentResultsTab(results) {
-    if (!results.length) {
-      return `<div class="empty">Результатов пробных экзаменов пока нет. Преподаватель скоро добавит.</div>`;
-    }
-    const sortedDesc = [...results].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    const chart = renderExamTrendChart(results);
-
-    return `
-      <div class="student-section-head">
-        <h2>Результаты пробных экзаменов</h2>
-        <span class="student-muted">${sortedDesc.length} пробник(ов)</span>
-      </div>
+  function renderStudentResultsTab(results){
+    if(!results.length) return `<div class="empty">Результатов пробных экзаменов пока нет. Преподаватель скоро добавит.</div>`;
+    const sorted=[...results].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+    const chart=renderExamTrendChart(results);
+    return `<div class="student-section-head"><h2>Результаты пробных экзаменов</h2><span class="student-muted">${sorted.length} пробник(ов)</span></div>
       ${chart}
-      ${sortedDesc.map(r => {
-        const m = getResultMetrics(r);
-        const rubrics = m.rubrics;
-        return `
-          <div class="mesh-res-card">
-            <div class="mesh-res-head">
-              <div>
-                <h3 class="mesh-res-title">${esc(r.title || r.name || 'Пробный экзамен')}</h3>
-                <div class="mesh-res-sub">${r.date ? fmtDate(r.date) : ''}${r.subject ? ' · ' + esc(r.subject) : ''}</div>
-              </div>
-              <div class="mesh-res-score">
-                <div class="num">${m.earned} / ${m.max}</div>
-                <div class="pct">${m.pct}%</div>
-              </div>
-            </div>
-            ${rubrics.length ? `
-              <div style="overflow-x:auto;margin-top:10px">
-                <table class="rubric-table">
-                  <thead>
-                    <tr>
-                      <th style="width:80px">Задание</th>
-                      <th>Тема / проверяемый элемент</th>
-                      <th style="width:90px;text-align:center">Балл</th>
-                      <th style="width:90px;text-align:center">Максимум</th>
-                      <th style="width:80px;text-align:center">%</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${rubrics.map((rb, ri) => {
-                      const e = Number(rb.earned) || 0;
-                      const mx = Number(rb.max) || 0;
-                      const p = mx > 0 ? Math.round(e / mx * 100) : 0;
-                      const color = p >= 80 ? '#16a34a' : (p >= 50 ? '#d97706' : '#dc2626');
-                      return `
-                        <tr>
-                          <td>${esc(rb.task || ('№ ' + (ri + 1)))}</td>
-                          <td>${esc(rb.topic || '—')}</td>
-                          <td style="text-align:center;font-weight:600">${e}</td>
-                          <td style="text-align:center">${mx}</td>
-                          <td style="text-align:center;font-weight:600;color:${color}">${p}%</td>
-                        </tr>
-                      `;
-                    }).join('')}
-                  </tbody>
-                </table>
-              </div>
-            ` : `<div class="student-muted" style="margin-top:8px">Таблица заданий не заполнена</div>`}
-            ${r.notes ? `
-              <div class="mesh-block" style="margin-top:12px">
-                <div class="mesh-block-label">Комментарий преподавателя</div>
-                <div class="mesh-block-text">${esc(r.notes)}</div>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('')}
-    `;
+      ${sorted.map(r=>{ const m=getResultMetrics(r); const rubrics=m.rubrics; return `<div class="mesh-res-card">
+        <div class="mesh-res-head"><div><h3 class="mesh-res-title">${esc(r.title||r.name||'Пробный экзамен')}</h3><div class="mesh-res-sub">${r.date?fmtDate(r.date):''}${r.subject?' · '+esc(r.subject):''}</div></div><div class="mesh-res-score"><div class="num">${m.earned} / ${m.max}</div><div class="pct">${m.pct}%</div></div></div>
+        ${rubrics.length?`<div style="overflow-x:auto;margin-top:10px"><table class="rubric-table"><thead><tr><th style="width:80px">Задание</th><th>Тема / проверяемый элемент</th><th style="width:90px;text-align:center">Балл</th><th style="width:90px;text-align:center">Максимум</th><th style="width:80px;text-align:center">%</th></tr></thead><tbody>${rubrics.map((rb,ri)=>{ const e=Number(rb.earned)||0,mx=Number(rb.max)||0,p=mx>0?Math.round(e/mx*100):0,color=p>=80?'#16a34a':(p>=50?'#d97706':'#dc2626'); return `<tr><td>${esc(rb.task||('№ '+(ri+1)))}</td><td>${esc(rb.topic||'—')}</td><td style="text-align:center;font-weight:600">${e}</td><td style="text-align:center">${mx}</td><td style="text-align:center;font-weight:600;color:${color}">${p}%</td></tr>`; }).join('')}</tbody></table></div>`:`<div class="student-muted" style="margin-top:8px">Таблица заданий не заполнена</div>`}
+        ${r.notes?`<div class="mesh-block" style="margin-top:12px"><div class="mesh-block-label">Комментарий преподавателя</div><div class="mesh-block-text">${esc(r.notes)}</div></div>`:''}
+      </div>`; }).join('')}`;
   }
-
-  function renderStudentProfileTab(stu) {
-    const tutor = (state.users || []).find(u => u.role === 'tutor');
-    return `
-      <div class="student-card">
-        <h2 style="margin-bottom:14px">Мой профиль</h2>
-        <div class="student-profile-grid">
-          <div><small>Имя</small><b>${esc(stu.name)}</b></div>
-          <div><small>Логин (email)</small><b>${esc(stu.email)}</b></div>
-          <div><small>Предметы</small><b>${esc((stu.subjects || []).join(', ') || '—')}</b></div>
-          <div><small>Преподаватель</small><b>${esc(tutor?.name || '—')}</b></div>
-          <div><small>Цель занятий</small><b>${esc(stu.goal || '—')}</b></div>
-          <div><small>Способ связи</small><b>${esc(stu.contactMethod || '—')}</b></div>
-        </div>
-        <div class="student-muted" style="margin-top:16px;font-size:12.5px">
-          Логин и пароль ученика может изменить только преподаватель.
-        </div>
-      </div>
-    `;
+  function renderStudentSettingsTab(stu){
+    const parts=String(stu.name||'').trim().split(/\s+/);
+    const first=stu.firstName||parts[0]||'';
+    const last=stu.surname||parts.slice(1).join(' ')||'';
+    return `<div class="student-card">
+      <h2 style="margin-bottom:14px">Настройки профиля</h2>
+      <label class="lbl">Имя</label><input class="inp" id="st-first" value="${esc(first)}" placeholder="Имя">
+      <label class="lbl" style="margin-top:10px">Фамилия</label><input class="inp" id="st-last" value="${esc(last)}" placeholder="Фамилия">
+      <label class="lbl" style="margin-top:10px">Цель занятий</label><input class="inp" id="st-goal" value="${esc(stu.goal||'')}" placeholder="Например: Подготовка к ЕГЭ по химии">
+      <div class="student-muted" style="margin-top:12px;font-size:12.5px">Логин (email) и пароль может изменить только преподаватель.</div>
+      <div style="margin-top:14px"><button class="btn primary" onclick="saveStudentSettings()">Сохранить настройки</button></div>
+    </div>`;
   }
+  window.saveStudentSettings=async function(){
+    const me=currentUser(); if(!me) return;
+    const first=(document.getElementById('st-first')?.value||'').trim();
+    const last=(document.getElementById('st-last')?.value||'').trim();
+    const goal=(document.getElementById('st-goal')?.value||'').trim();
+    if(!first){ toast('Введите имя'); return; }
+    const full=(first+' '+last).trim();
+    try{
+      await api('/api/users/'+encodeURIComponent(me.id),{method:'PUT',body:JSON.stringify({name:full,email:me.email,profile:{firstName:first,surname:last,goal}})});
+    }catch(e){ console.warn('Settings save:',e.message); }
+    me.name=full; me.firstName=first; me.surname=last; me.goal=goal;
+    window.save(); render(); toast('Настройки сохранены ✓');
+  };
 
-  window.renderStudentShell = function () {
-    const stu = currentUser();
-    if (!stu) return;
-    const app = document.getElementById('app');
-    const lessons = getStudentLessons();
-    const tutor = (state.users || []).find(u => u.role === 'tutor');
-    const validTabs = ['schedule', 'programs', 'results', 'hwResults', 'profile'];
-    let tab = state.studentPortalTab || 'schedule';
-    if (!validTabs.includes(tab)) tab = 'schedule';
-    const programs = (state.programs || []).filter(p => (p.studentIds || []).includes(stu.id));
-    const results = (state.results || []).filter(r => r && r.studentId === stu.id);
+  window.renderStudentShell=function(){
+    const stu=currentUser(); if(!stu) return;
+    const app=document.getElementById('app');
+    const lessons=getStudentLessons();
+    const tutor=(state.users||[]).find(u=>u.role==='tutor');
+    const validTabs=['schedule','hwResults','programs','results','settings'];
+    let tab=state.studentPortalTab||'schedule'; if(!validTabs.includes(tab)) tab='schedule';
+    const programs=(state.programs||[]).filter(p=>(p.studentIds||[]).includes(stu.id));
+    const results=(state.results||[]).filter(r=>r&&r.studentId===stu.id);
+    window._conflicts=computeConflicts();
 
-    const first = new Date(studentCalYear, studentCalMonth, 1);
-    let startDow = first.getDay() - 1;
-    if (startDow < 0) startDow = 6;
-    const daysInMonth = new Date(studentCalYear, studentCalMonth + 1, 0).getDate();
-    const calDays = [];
-    for (let i = 0; i < startDow; i++) calDays.push(null);
-    for (let d = 1; d <= daysInMonth; d++) calDays.push(d);
+    const first=new Date(studentCalYear, studentCalMonth, 1);
+    let startDow=first.getDay()-1; if(startDow<0) startDow=6;
+    const daysInMonth=new Date(studentCalYear, studentCalMonth+1, 0).getDate();
+    const calDays=[]; for(let i=0;i<startDow;i++) calDays.push(null); for(let d=1;d<=daysInMonth;d++) calDays.push(d);
+    const monthNames=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 
-    const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    const today=new Date().toISOString().slice(0,10);
+    let upcoming=lessons.filter(l=>l.date>=today&&!String(l.status||'').startsWith('cancelled')).slice().sort((a,b)=>(a.date+a.startTime).localeCompare(b.date+b.startTime)).slice(0,4);
+    if(!upcoming.length) upcoming=lessons.slice().sort((a,b)=>(a.date+a.startTime).localeCompare(b.date+b.startTime)).slice(0,4);
 
-    app.innerHTML = `
+    app.innerHTML=`
       <header class="student-topbar">
         <div class="student-brand">Кабинет ученика</div>
         <div class="student-topbar-right">
-          <div class="student-user-meta">
-            <b>${esc(stu.name)}</b>
-            <span>${esc(stu.email || '')}</span>
-          </div>
-          <div class="student-avatar">${esc((stu.name || '?').charAt(0).toUpperCase())}</div>
+          <div class="student-user-meta"><b>${esc(stu.name)}</b><span>${esc(stu.email||'')}</span></div>
+          <div class="student-avatar">${esc((stu.name||'?').charAt(0).toUpperCase())}</div>
           <button class="btn ghost sm" onclick="logout()">Выйти</button>
         </div>
       </header>
-
-      <div class="student-blue-head">
-        <h1>Здравствуйте, ${esc(stu.name)}!</h1>
+      <div class="student-blue-head"><h1>Здравствуйте, ${esc(stu.name)}!</h1>
         <div class="student-tabs">
-          <button class="student-subject-tab ${tab === 'schedule' ? 'active' : ''}" onclick="state.studentPortalTab='schedule';render()">Расписание и ДЗ</button>
-          <button class="student-subject-tab ${tab === 'hwResults' ? 'active' : ''}" onclick="state.studentPortalTab='hwResults';render()">Результаты ДЗ</button>
-          <button class="student-subject-tab ${tab === 'programs' ? 'active' : ''}" onclick="state.studentPortalTab='programs';render()">Программы</button>
-          <button class="student-subject-tab ${tab === 'results' ? 'active' : ''}" onclick="state.studentPortalTab='results';render()">Пробники</button>
-          <button class="student-subject-tab ${tab === 'profile' ? 'active' : ''}" onclick="state.studentPortalTab='profile';render()">Профиль</button>
+          <button class="student-subject-tab ${tab==='schedule'?'active':''}" onclick="state.studentPortalTab='schedule';render()">Расписание и ДЗ</button>
+          <button class="student-subject-tab ${tab==='hwResults'?'active':''}" onclick="state.studentPortalTab='hwResults';render()">Результаты ДЗ</button>
+          <button class="student-subject-tab ${tab==='programs'?'active':''}" onclick="state.studentPortalTab='programs';render()">Программы</button>
+          <button class="student-subject-tab ${tab==='results'?'active':''}" onclick="state.studentPortalTab='results';render()">Пробники</button>
+          <button class="student-subject-tab ${tab==='settings'?'active':''}" onclick="state.studentPortalTab='settings';render()">Настройки</button>
         </div>
       </div>
-
       <div class="student-layout">
         <div class="student-left-column">
-          <div class="student-card">
-            <div class="student-card-heading">Преподаватель</div>
-            <div class="student-teacher-name">${esc(tutor?.name || 'Преподаватель')}</div>
-            <div class="student-teacher-sub">${esc((stu.subjects || []).join(', ') || 'Химия / Биология')}</div>
-          </div>
-          <div class="student-card">
-            <div class="student-card-heading">Моя цель</div>
-            <div class="student-goal-value">${esc(stu.goal || 'Подготовка к экзамену')}</div>
-            <div class="student-muted">Занятий всего: ${lessons.length}</div>
-          </div>
-          <div class="student-card student-notice-card">
-            <div class="student-card-heading">Ближайшее занятие</div>
-            ${lessons[0] ? `
-              <div class="student-muted" style="margin-top:10px">
-                ${fmtDate(lessons[0].date)} · ${esc(lessons[0].startTime)}–${esc(lessons[0].endTime)}
-              </div>
-              <div style="font-weight:600;margin-top:4px">${esc(lessons[0].topic || 'Занятие')}</div>
-            ` : `<div class="student-notice-empty">Занятий пока нет</div>`}
+          <div class="student-card"><div class="student-card-heading">Преподаватель</div><div class="student-teacher-name">${esc(tutor?.name||'Преподаватель')}</div><div class="student-teacher-sub">${esc((stu.subjects||[]).join(', ')||'Химия / Биология')}</div></div>
+          <div class="student-card"><div class="student-card-heading">Моя цель</div><div class="student-goal-value">${esc(stu.goal||'Подготовка к экзамену')}</div><div class="student-muted">Занятий всего: ${lessons.length}</div></div>
+          <div class="student-card student-notice-card"><div class="student-card-heading">Ближайшие занятия</div>
+            ${upcoming.length?upcoming.map(l=>`<div style="margin-top:10px;padding-top:10px;border-top:1px solid #eef0f3">
+              <div class="student-muted">${fmtDate(l.date)} · ${esc(l.startTime)}–${esc(l.endTime)}</div>
+              <div style="font-weight:600;margin-top:2px">${esc(l.topic||'Занятие')}</div>
+              <button class="btn sm" style="margin-top:6px" onclick="openStudentLessonBlock('${esc(l.id)}')">Открыть карточку занятия</button>
+            </div>`).join(''):`<div class="student-notice-empty">Занятий пока нет</div>`}
           </div>
         </div>
-
         <div class="student-center-column">
-          ${tab === 'schedule' ? renderStudentScheduleTab(lessons) : ''}
-          ${tab === 'hwResults' ? renderStudentHwResultsTab(lessons) : ''}
-          ${tab === 'programs' ? renderStudentProgramsTab(programs) : ''}
-          ${tab === 'results' ? renderStudentResultsTab(results) : ''}
-          ${tab === 'profile' ? renderStudentProfileTab(stu) : ''}
+          ${tab==='schedule'?renderStudentScheduleTab(lessons):''}
+          ${tab==='hwResults'?renderStudentHwResultsTab(lessons):''}
+          ${tab==='programs'?renderStudentProgramsTab(programs,stu):''}
+          ${tab==='results'?renderStudentResultsTab(results):''}
+          ${tab==='settings'?renderStudentSettingsTab(stu):''}
         </div>
-
         <div class="student-calendar-column">
           <div class="student-card student-calendar-card">
-            <div class="student-calendar-head">
-              <button onclick="shiftStudentCal(-1)">‹</button>
-              <b>${monthNames[studentCalMonth]} ${studentCalYear}</b>
-              <button onclick="shiftStudentCal(1)">›</button>
-            </div>
-            <div class="student-calendar-grid student-weekdays">
-              <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
-            </div>
-            <div class="student-calendar-grid">
-              ${calDays.map(d => {
-                if (!d) return `<div class="student-cal-empty"></div>`;
-                const iso = `${studentCalYear}-${String(studentCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                const hasLes = lessons.some(l => l.date === iso);
-                const isSel = studentSelectedDate === iso;
-                return `<button class="student-cal-day ${isSel ? 'selected' : ''}" onclick="selectStudentDate('${iso}')">${d}${hasLes ? '<i></i>' : ''}</button>`;
-              }).join('')}
-            </div>
+            <div class="student-calendar-head"><button onclick="shiftStudentCal(-1)">‹</button><b>${monthNames[studentCalMonth]} ${studentCalYear}</b><button onclick="shiftStudentCal(1)">›</button></div>
+            <div class="student-calendar-grid student-weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+            <div class="student-calendar-grid">${calDays.map(d=>{ if(!d) return `<div class="student-cal-empty"></div>`; const iso=`${studentCalYear}-${String(studentCalMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const hasLes=lessons.some(l=>l.date===iso); const isSel=studentSelectedDate===iso; return `<button class="student-cal-day ${isSel?'selected':''}" onclick="selectStudentDate('${iso}')">${d}${hasLes?'<i></i>':''}</button>`; }).join('')}</div>
             <div class="student-calendar-legend"><i></i> есть занятие</div>
           </div>
         </div>
-      </div>
-    `;
-
-    ensurePasswordButton();
-    cleanupTutorNav();
+      </div>`;
+    ensurePasswordButton(); cleanupNav();
   };
 
-  window.setStudentFilter = function (f) { studentFilter = f; render(); };
-  window.selectStudentDate = function (iso) { studentSelectedDate = (studentSelectedDate === iso) ? '' : iso; render(); };
-  window.shiftStudentCal = function (delta) {
-    let m = studentCalMonth + delta, y = studentCalYear;
-    if (m < 0) { m = 11; y--; }
-    if (m > 11) { m = 0; y++; }
-    studentCalMonth = m; studentCalYear = y;
-    render();
-  };
+  window.setStudentFilter=function(f){ studentFilter=f; render(); };
+  window.selectStudentDate=function(iso){ studentSelectedDate=(studentSelectedDate===iso)?'':iso; render(); };
+  window.shiftStudentCal=function(delta){ let m=studentCalMonth+delta,y=studentCalYear; if(m<0){m=11;y--;} if(m>11){m=0;y++;} studentCalMonth=m; studentCalYear=y; render(); };
 
-  // ---------- 13. Старт ----------
-  let uiTimer = null;
-  const observer = new MutationObserver(() => {
-    if (isFixingLogin || uiTimer) return;
-    uiTimer = setTimeout(() => {
-      uiTimer = null;
-      fixLoginUI();
-      ensurePasswordButton();
-      cleanupTutorNav();
-    }, 80);
-  });
-  observer.observe(document.body, { childList: true, subtree: true });
+  /* ---------- 13. Старт ---------- */
+  let uiTimer=null;
+  const observer=new MutationObserver(()=>{ if(isFixingLogin||uiTimer) return; uiTimer=setTimeout(()=>{ uiTimer=null; fixLoginUI(); ensurePasswordButton(); cleanupNav(); },80); });
+  observer.observe(document.body,{childList:true,subtree:true});
 
-  cleanLocalDemo();
-  fixLoginUI();
-  cleanupTutorNav();
-  if (getToken()) {
-    pullState();
-  } else {
-    if (state.currentUserId) {
-      state.currentUserId = null;
-      sessionStorage.removeItem('currentUserId');
-      render();
-    }
-    fixLoginUI();
-  }
+  cleanLocalDemo(); fixLoginUI(); cleanupNav();
+  if(getToken()) pullState();
+  else { if(state.currentUserId){ state.currentUserId=null; sessionStorage.removeItem('currentUserId'); render(); } fixLoginUI(); }
 
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && getToken()) pullState();
-  });
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&getToken()) pullState(); });
 
-  console.log('Cloudflare Auth+Sync + MESH Student + Programs Import + HW Grading + Mock Chart активны');
+  console.log('FULL UPDATE: programs wizard + drag&drop + progress + archive + conflicts + lesson link + status + scales + student settings');
 })();
 </script>
 <!-- ============ КОНЕЦ БЛОКА ============ -->
