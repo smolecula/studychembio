@@ -532,7 +532,7 @@ function seed() {
   state.rubrics = [];
   state.results = [];
   state.chats = {};
-},
+}
     {
       id: 'u_andrey',
       email: 'andrey@example.com',
@@ -3125,3 +3125,356 @@ init();
 .chat-file-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid var(--border);border-radius:8px;margin:5px 5px 0 0}
 .chat-file-chip button{border:0;background:transparent;color:#b33;cursor:pointer;font-weight:700}
 </style>
+</script>
+<!-- ============================================================
+     CLOUDFLARE AUTH + SYNC + LINK FIELD + PASSWORD BUTTON
+     ============================================================ -->
+<script>
+(function () {
+  const API_BASE = 'https://studychembio-api.sociologypc2023.workers.dev';
+  const TOKEN_KEY = 'sb_token';
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+  function setToken(t) { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); }
+
+  async function api(path, opts = {}) {
+    const token = getToken();
+    const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    const res = await fetch(API_BASE + path, Object.assign({}, opts, { headers }));
+    let data = null;
+    try { data = await res.json(); } catch (_) {}
+    if (!res.ok) throw new Error((data && data.error) ? data.error : ('HTTP ' + res.status));
+    return data;
+  }
+
+  function toast(msg) {
+    const root = document.getElementById('toast-root');
+    if (!root) return;
+    root.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+    setTimeout(() => { root.innerHTML = ''; }, 2600);
+  }
+
+  // ---------- 1. Убираем подсказку с почтой на экране входа ----------
+  function fixLoginUI() {
+    const em = document.getElementById('login-email');
+    if (em) {
+      em.placeholder = 'Введите логин';
+      em.type = 'text';
+      const lbl = em.previousElementSibling;
+      if (lbl && lbl.classList.contains('lbl')) lbl.textContent = 'Логин';
+    }
+    const pwd = document.getElementById('login-password');
+    if (pwd) pwd.placeholder = 'Введите пароль';
+
+    const sub = document.querySelector('.login-card .sub');
+    if (sub && /email/i.test(sub.textContent)) sub.textContent = 'Введите логин и пароль';
+
+    document.querySelectorAll('.login-hint').forEach(el => {
+      if (/islam|@mail\.ru|tutor123|student123/i.test(el.textContent || '')) el.style.display = 'none';
+    });
+  }
+  new MutationObserver(fixLoginUI).observe(document.body, { childList: true, subtree: true });
+  fixLoginUI();
+
+  // ---------- 2. Обёртка save(): localStorage + Cloudflare D1 ----------
+  const _originalSave = save;
+  window.save = function () {
+    _originalSave();
+    if (!getToken()) return;
+    const payload = {
+      users: state.users || [],
+      programs: state.programs || [],
+      lessons: state.lessons || [],
+      settings: state.settings || { season: 'off' },
+      rubrics: state.rubrics || [],
+      results: state.results || [],
+      chats: state.chats || {}
+    };
+    api('/api/state', { method: 'PUT', body: JSON.stringify({ data: payload }) })
+      .catch(err => console.warn('Sync error:', err.message));
+  };
+
+  // ---------- 3. Загрузка состояния с сервера ----------
+  async function pullState() {
+    if (!getToken()) {
+      state.currentUserId = null;
+      render();
+      return;
+    }
+    try {
+      const sess = await api('/api/session');
+      if (!sess || !sess.ok || !sess.user) {
+        setToken('');
+        state.currentUserId = null;
+        render();
+        return;
+      }
+      const res = await api('/api/state');
+      if (res && res.ok && res.data) {
+        state.users = res.data.users || [];
+        state.programs = res.data.programs || [];
+        state.lessons = res.data.lessons || [];
+        state.settings = res.data.settings || { season: 'off' };
+        state.rubrics = res.data.rubrics || [];
+        state.results = res.data.results || [];
+        state.chats = res.data.chats || {};
+        state.users.forEach(u => { if (u) delete u.password; });
+        state.currentUserId = sess.user.id;
+        sessionStorage.setItem('currentUserId', sess.user.id);
+        _originalSave();
+      } else {
+        state.currentUserId = null;
+      }
+    } catch (e) {
+      console.warn('Pull error:', e.message);
+      state.currentUserId = null;
+    }
+    render();
+    fixLoginUI();
+  }
+
+  // ---------- 4. Вход через Worker ----------
+  window.doLogin = async function () {
+    const emailEl = document.getElementById('login-email');
+    const pwdEl = document.getElementById('login-password');
+    const errEl = document.getElementById('login-error');
+    const email = ((emailEl && emailEl.value) || '').trim().toLowerCase();
+    const password = (pwdEl && pwdEl.value) || '';
+    if (errEl) errEl.textContent = '';
+    if (!email || !password) {
+      if (errEl) errEl.textContent = 'Введите логин и пароль';
+      return;
+    }
+    try {
+      const res = await fetch(API_BASE + '/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Неверный логин или пароль');
+      setToken(data.token);
+      state.currentUserId = data.user.id;
+      sessionStorage.setItem('currentUserId', data.user.id);
+      await pullState();
+    } catch (e) {
+      if (errEl) errEl.textContent = e.message;
+    }
+  };
+
+  // ---------- 5. Выход ----------
+  window.logout = async function () {
+    try { await api('/api/logout', { method: 'POST' }); } catch (_) {}
+    setToken('');
+    state.currentUserId = null;
+    sessionStorage.removeItem('currentUserId');
+    render();
+    fixLoginUI();
+  };
+
+  // ---------- 6. Ссылка на материалы в карточке занятия ----------
+  function injectLinkField(existingLink) {
+    const hwText = document.getElementById('les-hw-text');
+    if (!hwText) {
+      setTimeout(() => injectLinkField(existingLink), 40);
+      return;
+    }
+    if (document.getElementById('les-hw-link')) return;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'full';
+    wrap.id = 'les-hw-link-wrap';
+    wrap.innerHTML = `
+      <label class="lbl">Ссылка на материалы / ДЗ (Google Drive, Яндекс.Диск и т.п.)</label>
+      <input class="inp" id="les-hw-link" type="url" value="${esc(existingLink || '')}" placeholder="https://drive.google.com/...">
+      <div class="sub" style="margin-top:4px;font-size:12px">Ученик увидит эту ссылку в карточке занятия и сможет открыть в новой вкладке.</div>
+    `;
+    const parentDiv = hwText.closest('div');
+    if (parentDiv && parentDiv.parentNode) {
+      parentDiv.parentNode.insertBefore(wrap, parentDiv.nextSibling);
+    } else if (hwText.parentNode) {
+      hwText.parentNode.appendChild(wrap);
+    }
+
+    // Скрываем неработающую загрузку файлов и меняем подпись
+    const fileInput = document.getElementById('les-hw-files');
+    if (fileInput) {
+      fileInput.style.display = 'none';
+      const fullBox = fileInput.closest('.full');
+      if (fullBox) {
+        const sub = fullBox.querySelector('.sub');
+        if (sub) sub.textContent = 'Загрузка файлов недоступна (лимит базы). Используйте поле «Ссылка на материалы» выше.';
+        const lbl = fullBox.querySelector('.lbl');
+        if (lbl) lbl.textContent = 'Файлы (недоступно — используйте ссылку выше)';
+      }
+    }
+  }
+
+  if (typeof window.openLessonModal === 'function') {
+    const _origOpenLesson = window.openLessonModal;
+    window.openLessonModal = function (preset, defType) {
+      let existingLink = '';
+      if (preset && typeof preset === 'object') {
+        existingLink = (preset.homework && preset.homework.link) || '';
+        if (!existingLink && preset.homework && Array.isArray(preset.homework.attachments)) {
+          const found = preset.homework.attachments.find(a => a && a._isLink);
+          if (found) existingLink = found.url || '';
+        }
+      }
+      const res = _origOpenLesson.call(this, preset, defType);
+      setTimeout(() => injectLinkField(existingLink), 0);
+      return res;
+    };
+  }
+
+  // Отрисовка ссылок в renderAttachmentList
+  if (typeof window.renderAttachmentList === 'function') {
+    const _origAtt = window.renderAttachmentList;
+    window.renderAttachmentList = function (items, mode) {
+      if (!Array.isArray(items)) return _origAtt ? _origAtt(items, mode) : '';
+      const links = items.filter(x => x && x._isLink);
+      const normal = items.filter(x => !x || !x._isLink);
+      let html = normal.length && _origAtt ? _origAtt(normal, mode) : '';
+      if (links.length) {
+        html += links.map(l => `
+          <div class="file-row">
+            <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.file_name || '🔗 Ссылка на материалы')}</a>
+          </div>
+        `).join('');
+      }
+      return html;
+    };
+  }
+
+  function applyLinkToLesson(lesson, linkVal) {
+    if (!lesson) return;
+    lesson.homework = lesson.homework || {};
+    lesson.homework.link = linkVal || '';
+    if (!Array.isArray(lesson.homework.attachments)) lesson.homework.attachments = [];
+    lesson.homework.attachments = lesson.homework.attachments.filter(a => !(a && a._isLink));
+    if (linkVal) {
+      lesson.homework.attachments.push({
+        id: 'link_' + lesson.id,
+        _isLink: true,
+        url: linkVal,
+        file_name: '🔗 Ссылка на материалы',
+        mime_type: 'text/uri-list'
+      });
+    }
+  }
+
+  if (typeof window.saveLessonFromModal === 'function') {
+    const _origSaveLesson = window.saveLessonFromModal;
+    window.saveLessonFromModal = async function (id, isNew) {
+      const linkEl = document.getElementById('les-hw-link');
+      const linkVal = linkEl ? linkEl.value.trim() : '';
+
+      const prev = (state.lessons || []).find(l => l.id === id);
+      if (prev) applyLinkToLesson(prev, linkVal);
+
+      await _origSaveLesson.call(this, id, isNew);
+
+      const saved = (state.lessons || []).find(l => l.id === id);
+      if (saved) {
+        applyLinkToLesson(saved, linkVal);
+        if (typeof window.save === 'function') window.save();
+        render();
+        if (state.page === 'calendar' && typeof bindCalendarDnD === 'function') bindCalendarDnD();
+      }
+    };
+  }
+
+  // ---------- 7. Кнопка смены пароля для учителя ----------
+  function ensurePasswordButton() {
+    const top = document.querySelector('.topbar-right');
+    if (!top) return;
+    const user = state.users.find(u => u.id === state.currentUserId);
+    if (!user || user.role !== 'tutor') return;
+    if (document.getElementById('btn-change-pwd')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'btn-change-pwd';
+    btn.className = 'btn ghost sm';
+    btn.textContent = '🔑 Пароль';
+    btn.onclick = openPasswordModal;
+
+    const logoutBtn = [...top.querySelectorAll('button')].find(b => /Выйти/.test(b.textContent));
+    if (logoutBtn) top.insertBefore(btn, logoutBtn);
+    else top.appendChild(btn);
+  }
+
+  function openPasswordModal() {
+    const root = document.getElementById('modal-root');
+    root.innerHTML = `
+      <div class="modal-backdrop" onclick="if(event.target===this)document.getElementById('modal-root').innerHTML=''">
+        <div class="modal">
+          <div class="modal-head">
+            <h3>Смена пароля учителя</h3>
+            <button class="modal-close" onclick="document.getElementById('modal-root').innerHTML=''">✕</button>
+          </div>
+          <label class="lbl">Старый пароль (можно оставить пустым)</label>
+          <input class="inp" id="pwd-old" type="password" placeholder="Текущий пароль">
+          <label class="lbl" style="margin-top:10px">Новый пароль</label>
+          <input class="inp" id="pwd-new" type="password" placeholder="Минимум 6 символов">
+          <label class="lbl" style="margin-top:10px">Повторите новый пароль</label>
+          <input class="inp" id="pwd-new2" type="password">
+          <div id="pwd-error" class="login-error"></div>
+          <div class="modal-actions">
+            <button class="btn" onclick="document.getElementById('modal-root').innerHTML=''">Отмена</button>
+            <button class="btn primary" onclick="submitPasswordChange()">Сохранить пароль</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  window.submitPasswordChange = async function () {
+    const oldPwd = (document.getElementById('pwd-old').value || '').trim();
+    const newPwd = (document.getElementById('pwd-new').value || '').trim();
+    const newPwd2 = (document.getElementById('pwd-new2').value || '').trim();
+    const errEl = document.getElementById('pwd-error');
+    errEl.textContent = '';
+    if (!newPwd || newPwd.length < 6) { errEl.textContent = 'Пароль слишком короткий (минимум 6)'; return; }
+    if (newPwd !== newPwd2) { errEl.textContent = 'Пароли не совпадают'; return; }
+    try {
+      await api('/api/change-password', {
+        method: 'POST',
+        body: JSON.stringify({ oldPassword: oldPwd, newPassword: newPwd })
+      });
+      document.getElementById('modal-root').innerHTML = '';
+      toast('Пароль успешно изменён');
+    } catch (e) {
+      errEl.textContent = e.message;
+    }
+  };
+
+  new MutationObserver(() => {
+    fixLoginUI();
+    ensurePasswordButton();
+  }).observe(document.body, { childList: true, subtree: true });
+
+  // ---------- 8. Стартовая синхронизация ----------
+  if (getToken()) {
+    pullState();
+  } else {
+    // если в sessionStorage остался старый currentUserId, показываем экран входа
+    if (state.currentUserId) {
+      state.currentUserId = null;
+      sessionStorage.removeItem('currentUserId');
+      render();
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && getToken()) pullState();
+  });
+
+  console.log('Cloudflare Auth+Sync + Link + Password button активны');
+})();
+</script>
+<!-- ============ КОНЕЦ БЛОКА ============ -->
+</body>
+</html>
