@@ -2978,8 +2978,9 @@ init();
 </style>
 </script>
 <!-- ============================================================
-     FULL UPDATE: PROGRAMS WIZARD + DRAG&DROP + PROGRESS + ARCHIVE
-     + CONFLICTS + LESSON LINK + STATUS + SCALES + STUDENT SETTINGS
+     FULL UPDATE v2: PROGRAMS WIZARD + MODULE DRAG + STUDENT CARDS
+     + ARCHIVE + CONFLICTS + LESSON LINK + STATUS + SCALES MANAGER
+     + STUDENT THEME + ANSWER TOGGLE + HIDE MESSAGES
      ============================================================ -->
 <style id="mesh-student-styles">
 .mesh-lesson-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:0 2px 8px rgba(27,48,82,.04);transition:.15s}
@@ -3011,12 +3012,12 @@ init();
 .mesh-modal-head h2{font-size:20px;font-weight:700;color:#0f172a;margin:0}
 .mesh-modal-close{width:32px;height:32px;border-radius:8px;border:none;background:#f1f5f9;color:#64748b;font-size:18px;cursor:pointer;flex-shrink:0}
 .mesh-modal-close:hover{background:#e2e8f0;color:#0f172a}
-.mesh-prog-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:0 2px 8px rgba(27,48,82,.04)}
+.mesh-prog-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:0 2px 8px rgba(27,48,82,.04);position:relative}
 .mesh-prog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap}
 .mesh-prog-head h2{font-size:17px;font-weight:700;color:#0f172a;margin:0}
 .mesh-prog-desc{font-size:13px;color:#475569;line-height:1.5;margin-bottom:14px}
 .mesh-mod-block{border-top:1px solid #edf0f4;padding-top:14px;margin-top:14px}
-.mesh-mod-title{font-size:14px;font-weight:700;color:#0f172a;margin:0 0 8px 0}
+.mesh-mod-title{font-size:14px;font-weight:700;color:#0f172a;margin:0 0 8px 0;display:flex;align-items:center;gap:8px}
 .mesh-mod-lesson{display:flex;align-items:center;gap:10px;padding:7px 10px;font-size:13px;color:#475569;border-radius:8px}
 .mesh-mod-lesson.done{background:#dcfce7;color:#166534}
 .mesh-mod-lesson .t{flex:1;min-width:0}
@@ -3039,6 +3040,7 @@ init();
 .exam-chart-wrap h3{margin:0 0 8px;font-size:15px;font-weight:700;color:#0f172a}
 .exam-chart-svg{width:100%;height:auto;display:block}
 .nav-item[onclick*="go('homework')"]{display:none!important}
+.nav-item[onclick*="go('messages')"]{display:none!important}
 .profile-tab[onclick*="setStudentTab('boards')"]{display:none!important}
 .cal-event.conflict{background:#fee2e2!important;border-left-color:#dc2626!important;color:#7f1d1d}
 .cal-event.cancelled{opacity:.55;text-decoration:line-through}
@@ -3062,6 +3064,19 @@ init();
 .wiz-step.active i{background:#1d4ed8;color:#fff}
 .wiz-step.done i{background:#16a34a;color:#fff}
 .scale-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.student-assign-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;cursor:pointer;transition:.15s;margin-bottom:8px}
+.student-assign-card:hover{border-color:#1d4ed8;box-shadow:0 2px 8px rgba(29,78,216,.08)}
+.student-assign-card input{width:18px;height:18px;accent-color:#1d4ed8;cursor:pointer}
+.student-assign-avatar{width:36px;height:36px;border-radius:50%;background:#eff6ff;color:#1d4ed8;display:grid;place-items:center;font-weight:700;font-size:14px;flex-shrink:0}
+.student-assign-info{flex:1;min-width:0}
+.student-assign-info b{display:block;font-size:14px;color:#0f172a}
+.student-assign-info span{font-size:12px;color:#64748b}
+.student-seasonal-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.student-seasonal-bg .particle{position:absolute;top:-30px;user-select:none;animation:fall linear infinite;will-change:transform,opacity}
+.student-shell-content{position:relative;z-index:1}
+.ans-form{display:none}
+.ans-form.open{display:block}
+.ans-add-btn{margin-top:8px}
 </style>
 
 <script>
@@ -3274,6 +3289,7 @@ init();
     document.querySelectorAll('.sidebar .nav-item').forEach(btn=>{
       const oc=btn.getAttribute('onclick')||'';
       if(oc.includes("go('homework')")||/Домашние задания/i.test(btn.textContent||'')) btn.style.display='none';
+      if(oc.includes("go('messages')")||/Сообщения/i.test(btn.textContent||'')) btn.style.display='none';
     });
     document.querySelectorAll('.profile-tab').forEach(tab=>{
       const oc=tab.getAttribute('onclick')||'';
@@ -3507,16 +3523,18 @@ init();
   }
   window.programWizardNext=function(){ syncProgramDraftFields(); state.programStep=Math.min(3,(state.programStep||1)+1); render(); };
   window.programWizardBack=function(){ syncProgramDraftFields(); state.programStep=Math.max(1,(state.programStep||1)-1); render(); };
+  window.backToProgramsList=function(){ syncProgramDraftFields(); state.programView='list'; state.programStep=1; state.draft=null; render(); };
 
   function renderStepModules(d){
     const mods=d.modules||[];
     return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-      <div class="sub">Перетаскивайте темы между разделами. Наведите на раздел — сверху появится «+» для добавления раздела выше.</div>
+      <div class="sub">Перетаскивайте модули за ручку ⋮⋮. Темы можно перетаскивать между разделами. Наведите на раздел — сверху появится «+» для добавления раздела выше.</div>
       <div style="display:flex;gap:8px"><button class="btn sm" onclick="openProgramBulkModal('append')">📋 Вставить из Word / Excel</button><button class="btn sm primary" onclick="addProgramModule()">+ Добавить раздел</button></div>
     </div>
-    ${mods.map((m,mi)=>`<div class="prog-mod-card mesh-prog-card">
+    ${mods.map((m,mi)=>`<div class="prog-mod-card mesh-prog-card" draggable="true" ondragstart="onModuleDragStart(event,${mi})" ondragend="onModuleDragEnd(event)">
       <button class="prog-mod-add" title="Добавить раздел выше" onclick="addProgramModuleAt(${mi})">+</button>
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <span class="drag-handle" style="font-size:16px">⋮⋮</span>
         <input class="inp" type="text" value="${esc(m.title||'')}" placeholder="Название раздела" oninput="updateDraftModule(${mi},'title',this.value)" style="font-weight:700">
         <button class="icon-btn danger" title="Удалить раздел" onclick="removeDraftModule(${mi})">✕</button>
       </div>
@@ -3532,10 +3550,15 @@ init();
       <button class="btn sm" style="margin-top:6px" onclick="addDraftLesson(${mi})">+ Тема</button>
     </div>`).join('')||`<div class="empty">Пока нет разделов. Нажмите «+ Добавить раздел» или «Вставить из Word / Excel».</div>`}`;
   }
-  let _dragLesson=null;
-  window.onProgDragStart=function(ev,mi,li){ _dragLesson={mi,li}; ev.dataTransfer.effectAllowed='move'; ev.dataTransfer.setData('text/plain','x'); ev.currentTarget.classList.add('dragging'); };
+  let _dragLesson=null, _dragModule=null;
+  window.onProgDragStart=function(ev,mi,li){ ev.stopPropagation(); _dragLesson={mi,li}; ev.dataTransfer.effectAllowed='move'; ev.dataTransfer.setData('text/plain','x'); ev.currentTarget.classList.add('dragging'); };
   window.onProgDrop=function(ev,targetMi){
     ev.preventDefault(); ev.currentTarget.classList.remove('drag-over');
+    if(_dragModule!==null){ // module drop
+      const from=_dragModule; _dragModule=null;
+      if(from===targetMi) return;
+      const arr=state.draft.modules; const [m]=arr.splice(from,1); arr.splice(targetMi,0,m); syncProgramDraftFields(); render(); return;
+    }
     if(!_dragLesson||!state.draft) return;
     const {mi,li}=_dragLesson; _dragLesson=null;
     const src=state.draft.modules[mi]; if(!src) return;
@@ -3543,6 +3566,18 @@ init();
     const tgt=state.draft.modules[targetMi]; if(!tgt){ src.lessons.splice(li,0,les); return; }
     tgt.lessons.push(les); syncProgramDraftFields(); render();
   };
+  window.onModuleDragStart=function(ev,mi){ ev.stopPropagation(); _dragModule=mi; ev.dataTransfer.effectAllowed='move'; ev.dataTransfer.setData('text/plain','mod'); ev.currentTarget.classList.add('dragging'); };
+  window.onModuleDragEnd=function(ev){ ev.currentTarget.classList.remove('dragging'); _dragModule=null; };
+  // allow drop on module card itself (for reordering)
+  document.addEventListener('dragover', function(e){
+    const mod=e.target.closest && e.target.closest('.prog-mod-card');
+    if(mod) e.preventDefault();
+  });
+  document.addEventListener('drop', function(e){
+    const mod=e.target.closest && e.target.closest('.prog-mod-card');
+    if(mod && _dragModule!==null){ e.preventDefault(); const targetIdx=[...document.querySelectorAll('.prog-mod-card')].indexOf(mod); if(targetIdx>=0) window.onProgDrop(e,targetIdx); }
+  });
+
   window.addProgramModuleAt=function(idx){
     if(!state.draft) return; state.draft.modules=state.draft.modules||[];
     syncProgramDraftFields(); state.draft.modules.splice(idx,0,{id:genId('mod'),title:'',lessons:[]}); render();
@@ -3557,8 +3592,14 @@ init();
   function renderStepStudents(d){
     const students=(state.users||[]).filter(u=>u.role==='student'&&!u.archived);
     const ids=d.studentIds||[];
+    if(!students.length) return `<div class="empty">Нет активных учеников</div>`;
     return `<div class="panel"><div class="sec-title">Кому назначена программа</div>
-      ${students.map(s=>`<label style="display:flex;gap:8px;align-items:center;padding:6px 0;cursor:pointer"><input type="checkbox" ${ids.includes(s.id)?'checked':''} onchange="toggleDraftStudent('${esc(s.id)}',this.checked)"> <b>${esc(s.name)}</b> <span class="sub">${esc(s.email||'')}</span></label>`).join('')||`<div class="empty">Нет активных учеников</div>`}
+      ${students.map(s=>`
+        <div class="student-assign-card" onclick="const cb=this.querySelector('input'); cb.checked=!cb.checked; cb.dispatchEvent(new Event('change',{bubbles:true}))">
+          <input type="checkbox" ${ids.includes(s.id)?'checked':''} onclick="event.stopPropagation()" onchange="toggleDraftStudent('${esc(s.id)}',this.checked)">
+          <div class="student-assign-avatar">${esc((s.name||'?').charAt(0).toUpperCase())}</div>
+          <div class="student-assign-info"><b>${esc(s.name)}</b><span>${esc(s.email||'')} · ${esc((s.subjects||[]).join(', ')||'предмет не указан')}</span></div>
+        </div>`).join('')}
     </div>`;
   }
   window.toggleDraftStudent=function(id,on){ if(!state.draft) return; state.draft.studentIds=state.draft.studentIds||[]; if(on){ if(!state.draft.studentIds.includes(id)) state.draft.studentIds.push(id); } else state.draft.studentIds=state.draft.studentIds.filter(x=>x!==id); };
@@ -3567,7 +3608,7 @@ init();
     const d=state.draft; if(!d) return '';
     const step=state.programStep||1;
     const head=`<div class="page-head"><div class="title-wrap"><h1>${esc(d.name||'Редактор программы')}</h1><div class="sub">Шаг ${step} из 3</div></div>
-      <div class="actions"><button class="btn" onclick="syncProgramDraftFields();state.programView='list';state.programStep=1;render()">← К списку программ</button></div></div>
+      <div class="actions"><button class="btn" onclick="backToProgramsList()">← К списку программ</button></div></div>
       <div class="wizard-steps">${[1,2,3].map(n=>`<div class="wiz-step ${step>=n?'done':''} ${step===n?'active':''}"><i>${n}</i> ${['Название и описание','Модули и уроки','Ученики'][n-1]}</div>`).join('')}</div>`;
     let body='';
     if(step===1){
@@ -3662,7 +3703,7 @@ init();
   window.editProgramById=function(id,openPdf){ const p=(state.programs||[]).find(x=>x.id===id); if(!p) return; state.draft=JSON.parse(JSON.stringify(p)); state.draft.modules=state.draft.modules||[]; state.programStep=1; state.programView='edit'; render(); if(openPdf) setTimeout(()=>{ syncProgramDraftFields(); window.exportProgramToPdf(); },100); };
   window.deleteProgramById=function(id){ if(!confirm('Удалить программу?')) return; state.programs=(state.programs||[]).filter(p=>p.id!==id); window.save(); render(); toast('Программа удалена'); };
 
-  /* ---------- 11. Пробники + разбалловки ---------- */
+  /* ---------- 11. Пробники + разбалловки + управление ---------- */
   function getGradeScales(){ state.settings=state.settings||{season:'off'}; if(!Array.isArray(state.settings.gradeScales)) state.settings.gradeScales=[]; return state.settings.gradeScales; }
   function getResultMetrics(r){
     const rubrics=Array.isArray(r.rubrics)?r.rubrics:[];
@@ -3731,9 +3772,72 @@ init();
     const items=_resultRubricRows.filter(r=>r.topic||r.max).map(r=>({topic:r.topic,max:r.max}));
     if(!items.length){ toast('Нет строк для сохранения'); return; }
     const scales=getGradeScales(); const sc={id:genId('scale'),name:name.trim(),items}; scales.push(sc); window.save();
-    const sel=document.getElementById('res-scale'); if(sel){ const opt=document.createElement('option'); opt.value=sc.id; opt.textContent=sc.name+' ('+items.length+' заданий)'; sel.appendChild(opt); sel.value=sc.id; }
+    refreshScaleSelect(sc.id);
     toast('Разбалловка сохранена ✓');
   };
+  function refreshScaleSelect(selectedId){
+    const sel=document.getElementById('res-scale'); if(!sel) return;
+    const prev=selectedId||sel.value;
+    sel.innerHTML=renderScaleOptions(prev);
+    if(selectedId) sel.value=selectedId;
+  }
+
+  // Управление разбалловками
+  window.openScaleManager=function(){
+    const scales=getGradeScales();
+    const root=document.getElementById('modal-root');
+    root.innerHTML=`<div class="mesh-modal-backdrop" onclick="if(event.target===this)document.getElementById('modal-root').innerHTML=''">
+      <div class="mesh-modal-box" style="max-width:700px">
+        <div class="mesh-modal-head"><h2>Управление разбалловками</h2><button class="mesh-modal-close" onclick="document.getElementById('modal-root').innerHTML=''">✕</button></div>
+        ${scales.length?scales.map(sc=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9;flex-wrap:wrap">
+          <div style="flex:1;min-width:180px"><b>${esc(sc.name)}</b><div class="sub" style="font-size:12px">${(sc.items||[]).length} заданий</div></div>
+          <button class="btn sm" onclick="editScale('${esc(sc.id)}')">✏ Редактировать</button>
+          <button class="btn sm" onclick="copyScale('${esc(sc.id)}')">📋 Копия</button>
+          <button class="btn sm" onclick="printScale('${esc(sc.id)}')">🖨 Печать</button>
+          <button class="btn sm danger" onclick="deleteScale('${esc(sc.id)}')">🗑</button>
+        </div>`).join(''):'<div class="empty">Разбалловок пока нет. Создайте первую в окне добавления результата и нажмите «Сохранить текущую разбалловку».</div>'}
+        <div class="modal-actions"><button class="btn" onclick="document.getElementById('modal-root').innerHTML=''">Закрыть</button></div>
+      </div></div>`;
+  };
+  window.editScale=function(id){
+    const scales=getGradeScales(); const sc=scales.find(x=>x.id===id); if(!sc) return;
+    let items=(sc.items||[]).map(it=>({topic:it.topic||'',max:Number(it.max)||1}));
+    if(!items.length) items=[{topic:'',max:1}];
+    const renderRows=()=>items.map((it,i)=>`<tr data-si="${i}"><td><input class="inp sc-topic" value="${esc(it.topic)}" placeholder="Тема"></td><td><input class="inp sc-max" type="number" min="0" step="0.5" value="${Number(it.max)||1}" style="width:80px"></td><td><button class="icon-btn danger" onclick="this.closest('tr').remove()">×</button></td></tr>`).join('');
+    const root=document.getElementById('modal-root');
+    root.innerHTML=`<div class="mesh-modal-backdrop" onclick="if(event.target===this)document.getElementById('modal-root').innerHTML=''">
+      <div class="mesh-modal-box">
+        <div class="mesh-modal-head"><h2>Редактировать разбалловку</h2><button class="mesh-modal-close" onclick="document.getElementById('modal-root').innerHTML=''">✕</button></div>
+        <label class="lbl">Название</label><input class="inp" id="sc-edit-name" value="${esc(sc.name)}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px"><label class="lbl" style="margin:0">Задания и максимум</label><button type="button" class="btn sm" onclick="addScaleEditRow()">+ Добавить</button></div>
+        <div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px"><table class="rubric-table"><thead><tr><th>Тема / элемент</th><th style="width:90px">Макс</th><th style="width:36px"></th></tr></thead><tbody id="sc-edit-tbody">${renderRows()}</tbody></table></div>
+        <div class="modal-actions"><button class="btn danger" onclick="deleteScale('${esc(id)}')">Удалить</button><div style="flex:1"></div><button class="btn" onclick="openScaleManager()">← Назад</button><button class="btn primary" onclick="saveScaleEdit('${esc(id)}')">Сохранить</button></div>
+      </div></div>`;
+    window._scaleEditItems=items;
+    window.addScaleEditRow=function(){ const tb=document.getElementById('sc-edit-tbody'); if(!tb) return; const tr=document.createElement('tr'); tr.innerHTML=`<td><input class="inp sc-topic" placeholder="Тема"></td><td><input class="inp sc-max" type="number" min="0" step="0.5" value="1" style="width:80px"></td><td><button class="icon-btn danger" onclick="this.closest('tr').remove()">×</button></td>`; tb.appendChild(tr); };
+  };
+  window.saveScaleEdit=function(id){
+    const scales=getGradeScales(); const sc=scales.find(x=>x.id===id); if(!sc) return;
+    const name=(document.getElementById('sc-edit-name')?.value||'').trim()||sc.name;
+    const tb=document.getElementById('sc-edit-tbody'); const items=[...tb.querySelectorAll('tr')].map(tr=>({topic:tr.querySelector('.sc-topic')?.value.trim()||'',max:Math.max(0,Number(tr.querySelector('.sc-max')?.value)||1)})).filter(x=>x.topic||x.max);
+    sc.name=name; sc.items=items; window.save(); toast('Разбалловка обновлена ✓'); openScaleManager();
+  };
+  window.copyScale=function(id){
+    const scales=getGradeScales(); const sc=scales.find(x=>x.id===id); if(!sc) return;
+    const copy=JSON.parse(JSON.stringify(sc)); copy.id=genId('scale'); copy.name=sc.name+' (копия)';
+    scales.push(copy); window.save(); toast('Копия создана'); openScaleManager();
+  };
+  window.printScale=function(id){
+    const scales=getGradeScales(); const sc=scales.find(x=>x.id===id); if(!sc) return;
+    const rows=(sc.items||[]).map(it=>`<tr><td>${esc(it.topic||'—')}</td><td style="text-align:center">${Number(it.max)||0}</td></tr>`).join('');
+    const html=`<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>${esc(sc.name)}</title><style>body{font:13px/1.5 Arial,sans-serif;padding:24px}h1{font-size:18px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #ccc;padding:8px}th{background:#f3f4f6}</style></head><body><h1>Разбалловка: ${esc(sc.name)}</h1><table><thead><tr><th>Тема / элемент</th><th style="text-align:center">Максимум</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+    const w=window.open('','_blank'); if(w){ w.document.write(html); w.document.close(); w.print(); }
+  };
+  window.deleteScale=function(id){
+    if(!confirm('Удалить разбалловку?')) return;
+    state.settings.gradeScales=getGradeScales().filter(x=>x.id!==id); window.save(); toast('Удалено'); refreshScaleSelect(); openScaleManager();
+  };
+
   window.openResultModal=function(studentId,resultId){
     const existing=resultId?(state.results||[]).find(r=>r.id===resultId):null;
     const r=existing?JSON.parse(JSON.stringify(existing)):{id:'res_'+Date.now().toString(36),studentId,title:'',date:new Date().toISOString().slice(0,10),subject:'',notes:'',rubrics:[{task:'№ 1',topic:'',earned:0,max:1}]};
@@ -3751,7 +3855,8 @@ init();
         <div class="scale-row">
           <label class="lbl" style="margin:0">Готовая разбалловка:</label>
           <select class="inp" id="res-scale" style="max-width:280px" onchange="applyGradeScale(this.value)">${renderScaleOptions('')}</select>
-          <button type="button" class="btn sm" onclick="saveCurrentScale()">💾 Сохранить текущую разбалловку</button>
+          <button type="button" class="btn sm" onclick="openScaleManager()">⚙ Управление</button>
+          <button type="button" class="btn sm" onclick="saveCurrentScale()">💾 Сохранить текущую</button>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 8px"><label class="lbl" style="margin:0">Задания и баллы</label><button type="button" class="btn sm" onclick="addResultRubricRow()">+ Добавить задание</button></div>
         <div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px"><table class="rubric-table"><thead><tr><th style="width:70px">№</th><th>Тема / проверяемый элемент</th><th style="width:80px">Балл</th><th style="width:80px">Макс</th><th style="width:36px"></th></tr></thead><tbody id="result-rubric-tbody">${renderResultRubricRows()}</tbody></table></div>
@@ -3780,13 +3885,27 @@ init();
   function renderTutorGradeBlock(l){ const hw=l.homework||{}; if(!hw.grade&&!hw.gradeComment&&!hw.gradedAt) return ''; return `<div class="mesh-block green"><div class="mesh-block-label">Оценка преподавателя${hw.gradedAt?' · '+fmtDateTime(hw.gradedAt):''}</div>${hw.grade?`<div style="font-size:15px;font-weight:700;color:#15803d">Оценка: ${esc(hw.grade)}</div>`:''}${hw.gradeComment?`<div class="mesh-block-text" style="margin-top:4px">${esc(hw.gradeComment)}</div>`:''}</div>`; }
   function renderLessonLinkBlock(l){ const link=getLessonLink(l); if(!link) return ''; return `<div class="mesh-block"><div class="mesh-block-label">Ссылка на занятие</div><div class="mesh-link-box"><div class="mesh-link-url">${esc(link)}</div><a class="mesh-link-btn" href="${esc(link)}" target="_blank" rel="noopener">🔗 Перейти</a></div></div>`; }
 
+  function renderAnswerBlock(l, modalMode){
+    const hw=l.homework||{}; const studentText=hw.studentText||'';
+    const submittedAt=hw.submittedAt?fmtDateTime(hw.submittedAt):'';
+    const taId=modalMode?('stu-ans-modal-'+l.id):('stu-ans-'+l.id);
+    const btnId='ans-btn-'+l.id; const formId='ans-form-'+l.id;
+    const hasText=!!studentText;
+    return `<div class="mesh-block purple"><div class="mesh-block-label">Мой ответ / решение</div>
+      ${hasText?`<div class="mesh-block-text" style="margin-bottom:6px">${esc(studentText)}</div><div style="font-size:11.5px;color:#64748b;margin-bottom:6px">${submittedAt?'Отправлено: '+submittedAt:''}</div>`:''}
+      <div id="${formId}" class="ans-form">
+        <textarea class="inp" id="${taId}" rows="3" placeholder="Напишите ответ или ссылку на работу..." style="margin-top:4px;background:#fff">${esc(studentText)}</textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn sm primary" onclick="saveStudentAnswer('${esc(l.id)}',${modalMode?'true':'false'})">Сохранить ответ</button></div>
+      </div>
+      <button id="${btnId}" class="btn sm ans-add-btn" onclick="document.getElementById('${formId}').classList.add('open');this.style.display='none'">${hasText?'Изменить ответ':'Добавить ответ на задание'}</button>
+    </div>`;
+  }
+
   function renderMeshLessonCard(l){
     const link=getLessonLink(l), hwText=l.homework?.text||'';
     const status=hwText?(l.homework?.status==='done'?'done':'pending'):'none';
     const statusLabel=status==='done'?'Выполнено':(status==='pending'?'Ждет выполнения':'Не задано');
     const isDone=l.homework?.status==='done';
-    const studentText=l.homework?.studentText||'';
-    const submittedAt=l.homework?.submittedAt?fmtDateTime(l.homework.submittedAt):'';
     const st=l.status||'planned'; const cancel=String(st).startsWith('cancelled');
     const conflict=window._conflicts&&window._conflicts.has(l.id);
     return `<div class="mesh-lesson-card ${conflict?'conflict':''}" data-lesson-id="${esc(l.id)}">
@@ -3808,10 +3927,7 @@ init();
         <div class="mesh-block-text">${hwText?esc(hwText):'Домашнее задание не задано'}</div>
         <label class="hw-done-check"><input type="checkbox" ${isDone?'checked':''} onchange="toggleStudentHwDone('${esc(l.id)}',this.checked,false)"><span>Домашнее задание выполнено</span></label>
       </div>
-      <div class="mesh-block purple"><div class="mesh-block-label">Мой ответ / решение</div>
-        <textarea class="inp" id="stu-ans-${esc(l.id)}" rows="2" placeholder="Напишите ответ или ссылку на работу..." style="margin-top:4px;background:#fff">${esc(studentText)}</textarea>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap"><span style="font-size:11.5px;color:#64748b">${submittedAt?'Отправлено: '+submittedAt:'Ответ ещё не отправлен'}</span><button class="btn sm primary" onclick="saveStudentAnswer('${esc(l.id)}',false)">Сохранить ответ</button></div>
-      </div>
+      ${renderAnswerBlock(l,false)}
       ${renderTutorGradeBlock(l)}
       <div class="mesh-block"><div class="mesh-block-label">Материалы и ссылка от преподавателя</div>
         ${getHwLink(l)?`<div class="mesh-link-box"><div class="mesh-link-url">${esc(getHwLink(l))}</div><a class="mesh-link-btn" href="${esc(getHwLink(l))}" target="_blank" rel="noopener">🔗 Открыть материалы</a></div>`:`<div class="mesh-block-text" style="color:#64748b">Ссылка на материалы не добавлена</div>`}
@@ -3825,8 +3941,7 @@ init();
     const l=(state.lessons||[]).find(x=>x.id===lessonId); if(!l) return;
     const hwText=l.homework?.text||''; const status=hwText?(l.homework?.status==='done'?'done':'pending'):'none';
     const statusLabel=status==='done'?'Выполнено':(status==='pending'?'Ждет выполнения':'Не задано');
-    const isDone=l.homework?.status==='done'; const studentText=l.homework?.studentText||'';
-    const submittedAt=l.homework?.submittedAt?fmtDateTime(l.homework.submittedAt):'';
+    const isDone=l.homework?.status==='done';
     const st=l.status||'planned'; const cancel=String(st).startsWith('cancelled');
     const root=document.getElementById('modal-root');
     root.innerHTML=`<div class="mesh-modal-backdrop" onclick="if(event.target===this)document.getElementById('modal-root').innerHTML=''">
@@ -3850,10 +3965,7 @@ init();
           <div class="mesh-block-text">${hwText?esc(hwText):'Домашнее задание не задано'}</div>
           <label class="hw-done-check"><input type="checkbox" ${isDone?'checked':''} onchange="toggleStudentHwDone('${esc(l.id)}',this.checked,true)"><span>Домашнее задание выполнено</span></label>
         </div>
-        <div class="mesh-block purple"><div class="mesh-block-label">Мой ответ / решение</div>
-          <textarea class="inp" id="stu-ans-modal-${esc(l.id)}" rows="3" placeholder="Напишите ответ или ссылку на работу..." style="margin-top:4px;background:#fff">${esc(studentText)}</textarea>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap"><span style="font-size:11.5px;color:#64748b">${submittedAt?'Отправлено: '+submittedAt:'Ответ ещё не отправлен'}</span><button class="btn sm primary" onclick="saveStudentAnswer('${esc(l.id)}',true)">Сохранить ответ</button></div>
-        </div>
+        ${renderAnswerBlock(l,true)}
         ${renderTutorGradeBlock(l)}
         <div class="mesh-block"><div class="mesh-block-label">Материалы и ссылка от преподавателя</div>
           ${getHwLink(l)?`<div class="mesh-link-box"><div class="mesh-link-url">${esc(getHwLink(l))}</div><a class="mesh-link-btn" href="${esc(getHwLink(l))}" target="_blank" rel="noopener">🔗 Открыть материалы</a></div>`:`<div class="mesh-block-text" style="color:#64748b">Ссылка на материалы не добавлена</div>`}
@@ -3942,6 +4054,22 @@ init();
     window.save(); render(); toast('Настройки сохранены ✓');
   };
 
+  function renderStudentSeasonalBg(season){
+    let container=document.getElementById('student-seasonal-bg');
+    if(!container){ container=document.createElement('div'); container.id='student-seasonal-bg'; container.className='student-seasonal-bg'; document.body.appendChild(container); }
+    if(!season||season==='off'){ container.innerHTML=''; return; }
+    if(container.dataset.season===season) return;
+    container.dataset.season=season; container.innerHTML='';
+    const cfg={ winter:{emoji:'❄️',count:14,min:10,max:20}, spring:{emoji:'🌸',count:9,min:10,max:18}, summer:{emoji:'☀️',count:7,min:12,max:20}, autumn:{emoji:'🍂',count:11,min:11,max:20} };
+    const c=cfg[season]; if(!c) return;
+    for(let i=0;i<c.count;i++){
+      const el=document.createElement('div'); el.className='particle'; el.textContent=c.emoji;
+      el.style.left=Math.random()*100+'%'; el.style.fontSize=(c.min+Math.random()*(c.max-c.min))+'px';
+      const dur=7+Math.random()*10; el.style.animationDuration=dur+'s'; el.style.animationDelay=(-Math.random()*dur)+'s';
+      container.appendChild(el);
+    }
+  }
+
   window.renderStudentShell=function(){
     const stu=currentUser(); if(!stu) return;
     const app=document.getElementById('app');
@@ -3952,6 +4080,7 @@ init();
     const programs=(state.programs||[]).filter(p=>(p.studentIds||[]).includes(stu.id));
     const results=(state.results||[]).filter(r=>r&&r.studentId===stu.id);
     window._conflicts=computeConflicts();
+    renderStudentSeasonalBg(state.settings.season||'off');
 
     const first=new Date(studentCalYear, studentCalMonth, 1);
     let startDow=first.getDay()-1; if(startDow<0) startDow=6;
@@ -3964,6 +4093,7 @@ init();
     if(!upcoming.length) upcoming=lessons.slice().sort((a,b)=>(a.date+a.startTime).localeCompare(b.date+b.startTime)).slice(0,4);
 
     app.innerHTML=`
+      <div class="student-shell-content">
       <header class="student-topbar">
         <div class="student-brand">Кабинет ученика</div>
         <div class="student-topbar-right">
@@ -4008,6 +4138,7 @@ init();
             <div class="student-calendar-legend"><i></i> есть занятие</div>
           </div>
         </div>
+      </div>
       </div>`;
     ensurePasswordButton(); cleanupNav();
   };
@@ -4027,7 +4158,7 @@ init();
 
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&getToken()) pullState(); });
 
-  console.log('FULL UPDATE: programs wizard + drag&drop + progress + archive + conflicts + lesson link + status + scales + student settings');
+  console.log('FULL UPDATE v2: programs wizard + module drag + student cards + archive + conflicts + lesson link + status + scales manager + student theme + answer toggle');
 })();
 </script>
 <!-- ============ КОНЕЦ БЛОКА ============ -->
