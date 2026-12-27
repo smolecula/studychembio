@@ -2979,6 +2979,153 @@ function init() {
 }
 init();
 </script>
+<!-- ============================================================
+     AUTH + SYNC LAYER для Cloudflare Worker API
+     ============================================================ -->
+<script>
+(function () {
+  const API_BASE = 'https://studychembio-api.sociologypc2023.workers.dev';
+  const TOKEN_KEY = 'sb_token';
+
+  function whenReady(fn) {
+    if (typeof state !== 'undefined' && typeof save === 'function' && typeof render === 'function' && typeof window.doLogin === 'function') {
+      fn();
+    } else {
+      setTimeout(() => whenReady(fn), 50);
+    }
+  }
+
+  function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+  function setToken(t) { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); }
+
+  async function api(path, opts = {}) {
+    const token = getToken();
+    const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    const res = await fetch(API_BASE + path, Object.assign({}, opts, { headers }));
+    let data = null;
+    try { data = await res.json(); } catch (_) {}
+    if (!res.ok) {
+      const msg = (data && data.error) ? data.error : ('HTTP ' + res.status);
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  whenReady(() => {
+    const _originalSave = save;
+
+    window.save = function () {
+      _originalSave();
+      const token = getToken();
+      if (!token) return;
+      const payload = {
+        users: state.users || [],
+        programs: state.programs || [],
+        lessons: state.lessons || [],
+        settings: state.settings || { season: 'off' },
+        rubrics: state.rubrics || [],
+        results: state.results || [],
+        chats: state.chats || {}
+      };
+      api('/api/state', {
+        method: 'PUT',
+        body: JSON.stringify({ data: payload })
+      }).catch(err => console.warn('Sync error:', err.message));
+    };
+
+    async function pullState() {
+      const token = getToken();
+      if (!token) {
+        state.currentUserId = null;
+        render();
+        return;
+      }
+      try {
+        const sess = await api('/api/session');
+        if (!sess || !sess.ok || !sess.user) {
+          setToken('');
+          state.currentUserId = null;
+          render();
+          return;
+        }
+        const res = await api('/api/state');
+        if (res && res.ok && res.data) {
+          state.users = res.data.users || [];
+          state.programs = res.data.programs || [];
+          state.lessons = res.data.lessons || [];
+          state.settings = res.data.settings || { season: 'off' };
+          state.rubrics = res.data.rubrics || [];
+          state.results = res.data.results || [];
+          state.chats = res.data.chats || {};
+          state.users.forEach(u => { if (u) delete u.password; });
+          state.currentUserId = sess.user.id;
+          sessionStorage.setItem('currentUserId', sess.user.id);
+          _originalSave();
+        } else {
+          state.currentUserId = null;
+        }
+      } catch (e) {
+        console.warn('Pull error:', e.message);
+        state.currentUserId = null;
+      }
+      render();
+    }
+
+    window.doLogin = async function () {
+      const emailEl = document.getElementById('login-email');
+      const pwdEl = document.getElementById('login-password');
+      const errEl = document.getElementById('login-error');
+      const email = (emailEl && emailEl.value || '').trim().toLowerCase();
+      const password = (pwdEl && pwdEl.value) || '';
+      if (errEl) errEl.textContent = '';
+      if (!email || !password) {
+        if (errEl) errEl.textContent = 'Введите email и пароль';
+        return;
+      }
+      try {
+        const res = await fetch(API_BASE + '/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'Неверный email или пароль');
+        }
+        setToken(data.token);
+        state.currentUserId = data.user.id;
+        sessionStorage.setItem('currentUserId', data.user.id);
+        await pullState();
+      } catch (e) {
+        if (errEl) errEl.textContent = e.message;
+      }
+    };
+
+    window.logout = async function () {
+      try { await api('/api/logout', { method: 'POST' }); } catch (_) {}
+      setToken('');
+      state.currentUserId = null;
+      sessionStorage.removeItem('currentUserId');
+      render();
+    };
+
+    if (getToken()) {
+      pullState();
+    } else if (state.currentUserId) {
+      state.currentUserId = null;
+      sessionStorage.removeItem('currentUserId');
+      render();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && getToken()) pullState();
+    });
+
+    console.log('Auth+Sync Layer активен');
+  });
+})();
+</script>
 </body>
 </html>
 <style>
