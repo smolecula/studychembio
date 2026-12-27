@@ -2978,7 +2978,7 @@ init();
 </style>
 </script>
 <!-- ============================================================
-     CLOUDFLARE AUTH + SYNC + LINK FIELD + PASSWORD BUTTON
+     CLOUDFLARE AUTH + SYNC + LINK FIELD + PASSWORD BUTTON (FIXED)
      ============================================================ -->
 <script>
 (function () {
@@ -3008,27 +3008,37 @@ init();
     setTimeout(() => { root.innerHTML = ''; }, 2600);
   }
 
-  // ---------- 1. Убираем подсказку с почтой на экране входа ----------
+  // ---------- 1. Безопасная подмена подсказок на экране входа (без зацикливания) ----------
+  let isFixingLogin = false;
   function fixLoginUI() {
-    const em = document.getElementById('login-email');
-    if (em) {
-      em.placeholder = 'Введите логин';
-      em.type = 'text';
-      const lbl = em.previousElementSibling;
-      if (lbl && lbl.classList.contains('lbl')) lbl.textContent = 'Логин';
+    if (isFixingLogin) return;
+    isFixingLogin = true;
+    try {
+      const em = document.getElementById('login-email');
+      if (em) {
+        if (em.type !== 'text') em.type = 'text';
+        if (em.placeholder !== 'Введите логин') em.placeholder = 'Введите логин';
+        const lbl = em.previousElementSibling;
+        if (lbl && lbl.classList.contains('lbl') && lbl.textContent !== 'Логин') {
+          lbl.textContent = 'Логин';
+        }
+      }
+      const pwd = document.getElementById('login-password');
+      if (pwd && pwd.placeholder !== 'Введите пароль') pwd.placeholder = 'Введите пароль';
+
+      const sub = document.querySelector('.login-card .sub');
+      if (sub && sub.textContent !== 'Введите логин и пароль') {
+        sub.textContent = 'Введите логин и пароль';
+      }
+      document.querySelectorAll('.login-hint').forEach(el => {
+        if (/islam|@mail\.ru|tutor123|student123/i.test(el.textContent || '')) {
+          if (el.style.display !== 'none') el.style.display = 'none';
+        }
+      });
+    } finally {
+      isFixingLogin = false;
     }
-    const pwd = document.getElementById('login-password');
-    if (pwd) pwd.placeholder = 'Введите пароль';
-
-    const sub = document.querySelector('.login-card .sub');
-    if (sub && /email/i.test(sub.textContent)) sub.textContent = 'Введите логин и пароль';
-
-    document.querySelectorAll('.login-hint').forEach(el => {
-      if (/islam|@mail\.ru|tutor123|student123/i.test(el.textContent || '')) el.style.display = 'none';
-    });
   }
-  new MutationObserver(fixLoginUI).observe(document.body, { childList: true, subtree: true });
-  fixLoginUI();
 
   // ---------- 2. Обёртка save(): localStorage + Cloudflare D1 ----------
   const _originalSave = save;
@@ -3053,6 +3063,7 @@ init();
     if (!getToken()) {
       state.currentUserId = null;
       render();
+      fixLoginUI();
       return;
     }
     try {
@@ -3061,6 +3072,7 @@ init();
         setToken('');
         state.currentUserId = null;
         render();
+        fixLoginUI();
         return;
       }
       const res = await api('/api/state');
@@ -3150,7 +3162,6 @@ init();
       hwText.parentNode.appendChild(wrap);
     }
 
-    // Скрываем неработающую загрузку файлов и меняем подпись
     const fileInput = document.getElementById('les-hw-files');
     if (fileInput) {
       fileInput.style.display = 'none';
@@ -3181,7 +3192,6 @@ init();
     };
   }
 
-  // Отрисовка ссылок в renderAttachmentList
   if (typeof window.renderAttachmentList === 'function') {
     const _origAtt = window.renderAttachmentList;
     window.renderAttachmentList = function (items, mode) {
@@ -3302,28 +3312,36 @@ init();
     }
   };
 
-  new MutationObserver(() => {
-    fixLoginUI();
-    ensurePasswordButton();
-  }).observe(document.body, { childList: true, subtree: true });
+  // Один общий наблюдатель с защитой от лишних срабатываний
+  let uiTimer = null;
+  const observer = new MutationObserver(() => {
+    if (isFixingLogin || uiTimer) return;
+    uiTimer = setTimeout(() => {
+      uiTimer = null;
+      fixLoginUI();
+      ensurePasswordButton();
+    }, 80);
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
 
   // ---------- 8. Стартовая синхронизация ----------
+  fixLoginUI();
   if (getToken()) {
     pullState();
   } else {
-    // если в sessionStorage остался старый currentUserId, показываем экран входа
     if (state.currentUserId) {
       state.currentUserId = null;
       sessionStorage.removeItem('currentUserId');
       render();
     }
+    fixLoginUI();
   }
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && getToken()) pullState();
   });
 
-  console.log('Cloudflare Auth+Sync + Link + Password button активны');
+  console.log('Cloudflare Auth+Sync + Link + Password button активны (fixed)');
 })();
 </script>
 <!-- ============ КОНЕЦ БЛОКА ============ -->
