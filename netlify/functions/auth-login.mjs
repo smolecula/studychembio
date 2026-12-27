@@ -1,9 +1,9 @@
 import { json, readBody, readUsers, verifyPassword, makeSession, sessionCookie, publicUser } from './_shared.mjs';
 
-export default async (event) => {
-  if (event.httpMethod !== 'POST') return json(405, { error: 'Метод не поддерживается.' });
+export default async (request) => {
+  if (request.method !== 'POST') return json(405, { error: 'Метод не поддерживается.' }, { Allow: 'POST' });
   try {
-    const { email, password } = readBody(event);
+    const { email, password } = await readBody(request);
     if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password || password.length > 200) {
       return json(400, { error: 'Введите email и пароль.' });
     }

@@ -7,34 +7,32 @@ const STORE_NAME = 'studychembio-auth';
 const USERS_KEY = 'users';
 
 function getUsersStore() {
-  // Site-wide store: data survives new deploys. Keep this exact region on every call.
   return getStore({ name: STORE_NAME, region: 'eu-central-1', consistency: 'strong' });
 }
 
-export function json(statusCode, body, extraHeaders = {}) {
-  return {
-    statusCode,
+export function json(status, body, extraHeaders = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
       ...extraHeaders,
     },
-    body: JSON.stringify(body),
-  };
+  });
 }
 
-export function readBody(event) {
+export async function readBody(request) {
   try {
-    const parsed = JSON.parse(event.body || '{}');
+    const parsed = await request.json();
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   } catch {
     return {};
   }
 }
 
-export function cookieValue(event, name) {
-  const raw = event.headers?.cookie || event.headers?.Cookie || '';
+export function cookieValue(request, name) {
+  const raw = request.headers.get('cookie') || '';
   const part = raw.split(';').map((item) => item.trim()).find((item) => item.startsWith(`${name}=`));
   if (!part) return '';
   try { return decodeURIComponent(part.slice(name.length + 1)); } catch { return ''; }
@@ -51,18 +49,14 @@ export function clearSessionCookie() {
 export async function readUsers() {
   const store = getUsersStore();
   let result = await store.getWithMetadata(USERS_KEY, { consistency: 'strong', type: 'json' });
-
-  // Initialize the store exactly once. If two first requests race, only one creates it.
   if (!result) {
     try {
       await store.setJSON(USERS_KEY, [], { onlyIfNew: true });
     } catch (error) {
-      // A concurrent first request may have initialized the key already.
       if (!String(error?.message || '').toLowerCase().includes('precondition')) throw error;
     }
     result = await store.getWithMetadata(USERS_KEY, { consistency: 'strong', type: 'json' });
   }
-
   if (!result || !Array.isArray(result.data) || !result.etag) {
     throw new Error('Хранилище пользователей недоступно или имеет неверный формат.');
   }
@@ -125,13 +119,7 @@ export function verifySession(token) {
 }
 
 export function publicUser(user) {
-  return {
-    id: user.id,
-    email: user.email,
-    name: user.name,
-    role: user.role,
-    disabled: Boolean(user.disabled),
-  };
+  return { id: user.id, email: user.email, name: user.name, role: user.role, disabled: Boolean(user.disabled) };
 }
 
 export function secretMatches(provided, expected) {
