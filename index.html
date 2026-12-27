@@ -525,31 +525,14 @@ const state = {
 };
 
 function seed() {
-  state.users = [
-    {
-      id: 'u_tutor',
-      email: 'islam_akhmadullin30@mail.ru',
-      password: hashPwd('tutor123'),
-      role: 'tutor',
-      name: 'Ислам',
-      source: '',
-      goal: '',
-      commission: '',
-      contactMethod: '',
-      rate: 600,
-      duration: 60,
-      currency: 'RUB',
-      timezone: 'UTC+3',
-      parentName: '',
-      parentContact: '',
-      birthDate: '',
-      comment: '',
-      color: '#22C55E',
-      subjects: ['Химия'],
-      balance: 0,
-      transactions: [],
-      boardLinks: []
-    },
+  state.users = [];
+  state.programs = [];
+  state.lessons = [];
+  state.settings = { season: 'off' };
+  state.rubrics = [];
+  state.results = [];
+  state.chats = {};
+},
     {
       id: 'u_andrey',
       email: 'andrey@example.com',
@@ -731,7 +714,7 @@ function load() {
       });
     } catch(e) { seed(); }
   } else { seed(); }
-  state.users.forEach(u => { if (u.role === 'tutor' && String(u.email||'').toLowerCase() === 'islam_akhmadullin30@mail.ru') u.password = 'hash:84jpwb'; });
+ 
   save();
   state.currentUserId = sessionStorage.getItem('currentUserId') || null;
 }
