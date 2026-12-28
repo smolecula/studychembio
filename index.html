@@ -3031,7 +3031,19 @@ function setChatPendingFiles(files){chatPendingFiles=[...chatPendingFiles,...Arr
 function renderChatPendingFiles(){const box=$('#chat-file-names');if(box)box.innerHTML=chatPendingFiles.map((f,i)=>`<span class="chat-file-chip">${esc(f.name)} <button title="Убрать файл" onclick="removeChatPendingFile(${i})">×</button></span>`).join('');}
 function removeChatPendingFile(i){chatPendingFiles.splice(i,1);renderChatPendingFiles();}
 function showChatFileNames(files){setChatPendingFiles(files);}
-function openTutorChat(studentId){state.chatStudentId=studentId;state.page='messages';(state.chats[chatKey(studentId)]||[]).forEach(m=>{if(m.from!==currentUser().id){m.readBy=m.readBy||[];if(!m.readBy.includes(currentUser().id))m.readBy.push(currentUser().id);}});save();render();}
+async function openTutorChat(studentId) {
+  state.chatStudentId = String(studentId);
+  state.page = 'messages';
+
+  try {
+    await loadChatThread(studentId);
+    render();
+  } catch (error) {
+    console.error('Ошибка загрузки переписки:', error);
+    toast('Не удалось загрузить переписку: ' + error.message);
+    render();
+  }
+}
 async function sendChatMessage(studentId){
  const el=$('#chat-message-text');const textValue=(el?.value||'').trim();const files=[...chatPendingFiles,...Array.from($('#chat-message-files')?.files||[])];
  if(!textValue&&!files.length){toast('Введите сообщение или прикрепите файл');return;}
