@@ -698,21 +698,37 @@ function renderLogin() {
           <div class="mark">ЛК</div>
           <div>Личный кабинет</div>
         </div>
+
         <h2 style="font-size:19px;margin-bottom:4px">Вход в платформу</h2>
         <p class="sub" style="margin-bottom:20px">Введите email и пароль</p>
-        <label class="lbl">Email</label>
-        <input class="inp" id="login-email" type="email" placeholder="islam_akhmadullin30@mail.ru" autocomplete="username">
-        <label class="lbl" style="margin-top:12px">Пароль</label>
-        <input class="inp" id="login-password" type="password" placeholder="••••••••" autocomplete="current-password">
-        <button class="btn primary block" style="margin-top:16px" onclick="doLogin()">Войти</button>
-        <div class="login-error" id="login-error"></div>
 
+        <label class="lbl">Email</label>
+        <input class="inp" id="login-email" type="email"
+          placeholder="Ваш email" autocomplete="username">
+
+        <label class="lbl" style="margin-top:12px">Пароль</label>
+        <input class="inp" id="login-password" type="password"
+          placeholder="••••••••" autocomplete="current-password">
+
+        <button class="btn primary block" style="margin-top:16px"
+          onclick="doLogin()">Войти</button>
+
+        <button class="btn block" type="button"
+          style="margin-top:8px"
+          onclick="sendPasswordReset()">Забыли пароль?</button>
+
+        <div class="login-error" id="login-error"></div>
       </div>
     </div>
   `;
-  ['login-email','login-password'].forEach(id => {
-    const el = $('#'+id);
-    if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+  ['login-email', 'login-password'].forEach(id => {
+    const el = $('#' + id);
+    if (el) {
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter') doLogin();
+      });
+    }
   });
 }
 
