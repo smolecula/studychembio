@@ -2777,7 +2777,22 @@ function renderStudentPortalPrograms(programs){
   if(state.studentProgramId){const p=programs.find(x=>x.id===state.studentProgramId);if(p)return `<section class="student-card"><button class="btn ghost sm" onclick="state.studentProgramId=null;render()">← Все программы</button><h2 style="margin-top:14px">${esc(p.name)}</h2><p class="student-muted">${esc(p.subject||'')} · ${esc(p.description||'')}</p>${(p.modules||[]).map((m,i)=>`<div class="student-program-module"><h3>Модуль ${i+1}. ${esc(m.title)}</h3><table class="tbl"><thead><tr><th>Тема урока</th><th>Часы</th><th>Дата</th></tr></thead><tbody>${(m.lessons||[]).map(l=>`<tr><td>${esc(l.title)}</td><td>${l.hours||0}</td><td>${l.date?fmtDate(l.date):'—'}</td></tr>`).join('')}</tbody></table></div>`).join('')}</section>`;state.studentProgramId=null;}
   return `<section class="student-card"><h2>Мои учебные программы</h2>${programs.length?programs.map(p=>`<button class="student-program-row" onclick="state.studentProgramId='${p.id}';render()"><span><b>${esc(p.name)}</b><small>${esc(p.subject||'')} · ${(p.modules||[]).length} модулей</small></span><span>→</span></button>`).join(''):'<div class="student-empty-state">Вам пока не назначены учебные программы.</div>'}</section>`;
 }
-function setStudentPortalTab(tab){state.studentPortalTab=tab;if(tab==='messages'){(state.chats[chatKey(currentUser().id)]||[]).forEach(m=>{if(m.from!==currentUser().id){m.readBy=m.readBy||[];if(!m.readBy.includes(currentUser().id))m.readBy.push(currentUser().id);}});save();}render();}
+async function setStudentPortalTab(tab) {
+  state.studentPortalTab = tab;
+
+  if (tab === 'messages') {
+    const user = currentUser();
+
+    try {
+      await loadChatThread(user.id);
+    } catch (error) {
+      console.error('Ошибка загрузки чата ученика:', error);
+      toast('Не удалось загрузить переписку');
+    }
+  }
+
+  render();
+}
 function setStudentSubject(subject){state.studentSubjectFilter=subject;state.studentPortalTab='schedule';render();}
 function setStudentHomeworkFilter(filter){state.studentHomeworkFilter=filter;render();}
 function selectStudentCalendarDate(date){state.studentCalendarDate=date;state.studentCalendarMonth=date.slice(0,7);render();}
