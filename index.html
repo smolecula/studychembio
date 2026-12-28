@@ -2822,8 +2822,13 @@ function exportPlatformBackup(){const data={users:state.users.map(({password,...
 
 function init() {
   load();
+
+  // Авторизацию теперь восстанавливает Supabase,
+  // а не старая сессия приложения.
+  state.currentUserId = null;
+  sessionStorage.removeItem('currentUserId');
+
   render();
-  if (state.page === 'calendar' && currentUser()?.role === 'tutor') bindCalendarDnD();
 }
 init();
 </script>
