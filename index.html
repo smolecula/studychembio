@@ -3846,29 +3846,12 @@ start();
     render(); fixLoginUI();
   }
 
-  /* ---------- 3. Вход / выход ---------- */
-  window.doLogin=async function(){
-    const emailEl=document.getElementById('login-email'), pwdEl=document.getElementById('login-password'), errEl=document.getElementById('login-error');
-    const email=((emailEl&&emailEl.value)||'').trim().toLowerCase();
-    const password=(pwdEl&&pwdEl.value)||'';
-    if(errEl) errEl.textContent='';
-    if(!email||!password){ if(errEl) errEl.textContent='Введите логин и пароль'; return; }
-    try{
-      const res=await fetch(API_BASE+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
-      const data=await res.json().catch(()=>({}));
-      if(!res.ok||!data.ok) throw new Error(data.error||'Неверный логин или пароль');
-      setToken(data.token);
-      state.currentUserId=data.user.id;
-      sessionStorage.setItem('currentUserId', data.user.id);
-      if(data.user.role==='tutor') state.page='calendar'; else state.studentPortalTab='schedule';
-      await pullState();
-    } catch(e){ if(errEl) errEl.textContent=e.message; }
-  };
-  window.logout=async function(){
-    try{ await api('/api/logout',{method:'POST'}); }catch(_){}
-    setToken(''); syncReady=false; state.currentUserId=null; state.studentPortalTab='schedule';
-    sessionStorage.removeItem('currentUserId'); render(); fixLoginUI();
-  };
+ /* ---------- 3. Вход / выход ---------- */
+/*
+  Старая авторизация Worker API отключена.
+  Вход и выход теперь обслуживает Supabase.
+  window.doLogin и window.logout здесь не переопределяем.
+*/
 
   /* ---------- 4. Аккаунт преподавателя ---------- */
   function openAccountModal(){
