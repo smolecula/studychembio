@@ -2696,12 +2696,18 @@ function renderStudentShell() {
     <header class="student-topbar">
       <div class="student-brand">Личный кабинет</div>
       <div class="student-topbar-right">
-        <div class="student-user-meta"><b>${esc(user.name)}</b><span>${esc(user.email)}</span><small>Ученик</small></div>
-        <button class="student-icon-btn" title="Сообщения" onclick="setStudentPortalTab('messages')">${ICONS.message||'✉'}</button>
+        <div class="student-user-meta"><b>${esc(user.name)}</b><span>${esc(user.email || user.username || '')}</span><small>Ученик</small></div>
+        <button class="btn primary sm"
+  type="button"
+  onclick="setStudentPortalTab('messages')"
+  style="white-space:nowrap">
+  ✉ Сообщения
+</button>
         <button class="student-icon-btn" title="Уведомления" onclick="setStudentPortalTab('notifications')">♧</button>
         <button class="student-avatar" title="Профиль" onclick="setStudentPortalTab('profile')">${esc((user.name||'?').charAt(0).toUpperCase())}</button>
         <button class="btn ghost sm" onclick="logout()">Выйти</button>
       </div>
+    
     </header>
     <section class="student-blue-head">
       <h1>Ваши предметы</h1>
