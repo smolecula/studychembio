@@ -3421,6 +3421,14 @@ async function activateSession(authUser) {
 
     // Получаем только разрешённые данные ученика.
     applyPayload(data.data);
+    // Сохраняем ID преподавателя для работы с чатом.
+const studentRecord = state.users.find(
+  u => u.id === authUser.id
+);
+
+if (studentRecord) {
+  studentRecord.tutorId = profile.tutor_id;
+}
 
     state.currentUserId = authUser.id;
     sessionStorage.setItem('currentUserId', authUser.id);
