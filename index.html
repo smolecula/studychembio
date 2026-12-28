@@ -3044,14 +3044,97 @@ async function openTutorChat(studentId) {
     render();
   }
 }
-async function sendChatMessage(studentId){
- const el=$('#chat-message-text');const textValue=(el?.value||'').trim();const files=[...chatPendingFiles,...Array.from($('#chat-message-files')?.files||[])];
- if(!textValue&&!files.length){toast('Введите сообщение или прикрепите файл');return;}
- const msg={id:uid(),from:currentUser().id,fromName:currentUser().name,text:textValue,time:new Date().toISOString(),files:[],reactions:{}};
- try{
-  if(files.length){msg.files=await uploadFilesToGitHub(files,{lessonId:'chat-'+studentId,studentId,owner:currentUser().role==='tutor'?'tutor':'student',kind:'chat-attachment'});}
-  state.chats[chatKey(studentId)]=state.chats[chatKey(studentId)]||[];state.chats[chatKey(studentId)].push(msg);chatPendingFiles=[];save();render();toast('Сообщение отправлено');
- }catch(e){toast('Не удалось отправить сообщение: '+e.message);}
+async function sendChatMessage(studentId) {
+  const user = currentUser();
+  const el = $('#chat-message-text');
+  const textValue = (el?.value || '').trim();
+  const files = [
+    ...chatPendingFiles,
+    ...Array.from($('#chat-message-files')?.files || [])
+  ];
+
+  if (!user) {
+    toast('Необходимо войти в аккаунт');
+    return;
+  }
+
+  if (!textValue && !files.length) {
+    toast('Введите сообщение или прикрепите файл');
+    return;
+  }
+
+  const effectiveStudentId =
+    user.role === 'student' ? user.id : String(studentId || '');
+
+  const tutorId =
+    user.role === 'tutor' ? user.id : user.tutorId;
+
+  if (!tutorId || !effectiveStudentId) {
+    toast('Не удалось определить участников чата');
+    return;
+  }
+
+  try {
+    let uploadedFiles = [];
+
+    // Пока сохраняем прежний механизм загрузки вложений.
+    if (files.length) {
+      uploadedFiles = await uploadFilesToGitHub(files, {
+        lessonId: 'chat-' + effectiveStudentId,
+        studentId: effectiveStudentId,
+        owner: user.role === 'tutor' ? 'tutor' : 'student',
+        kind: 'chat-attachment'
+      });
+    }
+
+    const payload = {
+      text: textValue,
+      fromName: user.name,
+      files: uploadedFiles || [],
+      reactions: {},
+      reactionByUser: {},
+      hiddenFor: [],
+      readBy: []
+    };
+
+    const { data, error } = await supabaseClient
+      .from('chat_messages')
+      .insert({
+        tutor_id: tutorId,
+        student_id: effectiveStudentId,
+        sender_id: user.id,
+        payload
+      })
+      .select('id, sender_id, payload, created_at')
+      .single();
+
+    if (error) throw error;
+
+    const message = {
+      ...data.payload,
+      id: data.id,
+      from: data.sender_id,
+      fromName: user.name,
+      time: data.created_at,
+      files: data.payload.files || []
+    };
+
+    state.chats = state.chats || {};
+    state.chats[chatKey(effectiveStudentId)] =
+      state.chats[chatKey(effectiveStudentId)] || [];
+
+    state.chats[chatKey(effectiveStudentId)].push(message);
+
+    chatPendingFiles = [];
+
+    render();
+
+    toast('Сообщение отправлено');
+
+  } catch (error) {
+    console.error('Ошибка отправки сообщения:', error);
+    toast('Не удалось отправить сообщение: ' + error.message);
+  }
 }
 function toggleChatReaction(studentId,messageId,emoji){
  const msg=(state.chats[chatKey(studentId)]||[]).find(m=>m.id===messageId);if(!msg)return;
