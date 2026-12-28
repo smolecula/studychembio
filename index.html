@@ -1398,61 +1398,248 @@ function openNewStudentModal() {
           <h3>Новый ученик</h3>
           <button class="modal-close" onclick="closeModal()">✕</button>
         </div>
+
         <label class="lbl">Имя ученика</label>
-        <input class="inp" id="ns-name" placeholder="Например: Андрей">
-        <label class="lbl" style="margin-top:10px">Email (логин для входа ученика)</label>
-        <input class="inp" id="ns-email" type="email" placeholder="student@example.com">
-        <label class="lbl" style="margin-top:10px">Пароль для входа</label>
-        <input class="inp" id="ns-pass" placeholder="student123">
+        <input class="inp" id="ns-name"
+          placeholder="Например: Андрей">
+
+        <label class="lbl" style="margin-top:10px">
+          Логин для входа
+        </label>
+        <input class="inp" id="ns-username"
+          type="text"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          placeholder="andrey_chem">
+
+        <div style="font-size:11px;color:var(--muted);margin-top:5px">
+          От 3 до 30 символов: латинские буквы, цифры,
+          дефис и подчёркивание.
+        </div>
+
+        <label class="lbl" style="margin-top:10px">
+          Пароль для входа
+        </label>
+        <input class="inp" id="ns-pass"
+          type="password"
+          autocomplete="new-password"
+          placeholder="Не менее 8 символов">
+
         <div class="form-grid" style="margin-top:10px">
           <div>
             <label class="lbl">Ставка, ₽ / час</label>
-            <input class="inp" id="ns-rate" type="number" value="600">
+            <input class="inp" id="ns-rate"
+              type="number" value="600">
           </div>
           <div>
             <label class="lbl">Предмет</label>
-            <select class="inp" id="ns-subj">${subjectOptions('Химия')}</select>
+            <select class="inp" id="ns-subj">
+              ${subjectOptions('Химия')}
+            </select>
           </div>
         </div>
+
         <div style="font-size:12px;color:var(--muted);margin-top:10px">
-          Пароль сохранится в виде хеша. Ученик сможет войти в личный кабинет и увидеть только свои занятия и программы.
+          Аккаунт ученика будет создан в Supabase.
+          Логин и пароль нужно передать ученику.
         </div>
+
         <div class="modal-actions">
-          <button class="btn" onclick="closeModal()">Отмена</button>
-          <button class="btn primary" onclick="createStudent()">Добавить ученика</button>
+          <button class="btn" onclick="closeModal()">
+            Отмена
+          </button>
+          <button class="btn primary" id="ns-create-btn"
+            onclick="createStudent()">
+            Добавить ученика
+          </button>
         </div>
       </div>
     </div>
   `;
 }
 
-function createStudent() {
-  const name = ($('#ns-name').value || '').trim();
-  const email = ($('#ns-email').value || '').trim().toLowerCase();
-  const pass = ($('#ns-pass').value || '').trim() || 'student123';
-  const rate = +($('#ns-rate').value || 600);
-  const subj = ($('#ns-subj').value || '').trim();
-  if (!name || !email) { toast('Заполните имя и email'); return; }
-  if (state.users.some(u => u.email.toLowerCase() === email)) { toast('Email уже используется'); return; }
 
-  state.users.push({
-    id: uid(), email, password: hashPwd(pass), role: 'student', name,
-    source: '', goal: '', commission: '', contactMethod: '',
-    rate, duration: 60, currency: 'RUB', timezone: 'UTC+3',
-    parentName: '', parentContact: '', birthDate: '', comment: '',
-    color: COLORS[Math.floor(Math.random()*COLORS.length)],
-    subjects: subj ? [subj] : [], balance: 0, transactions: [], boardLinks: []
-  });
-  const created=state.users[state.users.length-1];
-  save();
-  closeModal();
-  if(state.returnToLessonAfterStudent){
-    const d=state.lessonDraftReturn||{};
-    state.returnToLessonAfterStudent=false;state.lessonDraftReturn=null;
-    const draft={id:uid(),studentId:created.id,date:d.date||new Date().toISOString().slice(0,10),startTime:d.startTime||'18:00',endTime:d.endTime||'19:00',type:d.type||'regular',subject:d.subject||subj||'Химия',topic:d.topic||'',notes:d.notes||'',homework:d.homework||{text:'',status:'none'}};
-    openLessonModal(draft);
-  }else render();
-  toast('Ученик добавлен');
+async function createStudent() {
+  const name = ($('#ns-name').value || '').trim();
+
+  const username = ($('#ns-username').value || '')
+    .trim()
+    .toLowerCase();
+
+  const pass = ($('#ns-pass').value || '').trim();
+
+  const rate = +($('#ns-rate').value || 600);
+
+  const subj = ($('#ns-subj').value || '').trim();
+
+  const button = document.getElementById('ns-create-btn');
+
+  if (button?.disabled) return;
+
+  if (!name || !username || !pass) {
+    toast('Заполните имя, логин и пароль');
+    return;
+  }
+
+  if (username.length < 3 || username.length > 30 ||
+      !/^[a-z0-9][a-z0-9_-]*[a-z0-9]$/.test(username)) {
+    toast('Проверьте формат логина');
+    return;
+  }
+
+  if (pass.length < 8) {
+    toast('Пароль должен содержать не менее 8 символов');
+    return;
+  }
+
+  if (name.length > 100) {
+    toast('Имя слишком длинное');
+    return;
+  }
+
+  if (
+    state.users.some(
+      u => String(u.username || '').trim().toLowerCase() === username
+    )
+  ) {
+    toast('Такой логин уже есть в платформе');
+    return;
+  }
+
+  try {
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Создаём аккаунт...';
+    }
+
+    const client =
+      typeof supabaseClient !== 'undefined'
+        ? supabaseClient
+        : window.supabaseClient;
+
+    if (!client) {
+      throw new Error('Не удалось подключиться к Supabase');
+    }
+
+    // Проверяем действующую сессию репетитора.
+    const { data: sessionData, error: sessionError } =
+      await client.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!sessionData.session) {
+      throw new Error('Сессия истекла. Войдите в аккаунт заново.');
+    }
+
+    // Создаём настоящий аккаунт ученика через Edge Function.
+    const { data, error } = await client.functions.invoke(
+      'create-student',
+      {
+        body: {
+          name,
+          username,
+          password: pass,
+          subjects: subj ? [subj] : []
+        }
+      }
+    );
+
+    if (error) {
+      let message = error.message || 'Ошибка создания аккаунта';
+
+      try {
+        const details = await error.context.json();
+        if (details.error) message = details.error;
+      } catch (_) {}
+
+      throw new Error(message);
+    }
+
+    if (!data?.ok || !data.student?.id) {
+      throw new Error(
+        data?.error || 'Сервер не подтвердил создание ученика'
+      );
+    }
+
+    // Добавляем ученика в привычное состояние платформы.
+    const created = {
+      id: data.student.id,
+      username: data.student.username || username,
+      email: '',
+      role: 'student',
+      name: data.student.name || name,
+
+      source: '',
+      goal: '',
+      commission: '',
+      contactMethod: '',
+
+      rate,
+      duration: 60,
+      currency: 'RUB',
+      timezone: 'UTC+3',
+
+      parentName: '',
+      parentContact: '',
+      birthDate: '',
+      comment: '',
+
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      subjects: subj ? [subj] : [],
+
+      balance: 0,
+      transactions: [],
+      boardLinks: []
+    };
+
+    state.users.push(created);
+
+    // Сохраняем обновлённое состояние.
+    save();
+
+    closeModal();
+
+    if (state.returnToLessonAfterStudent) {
+      const d = state.lessonDraftReturn || {};
+
+      state.returnToLessonAfterStudent = false;
+      state.lessonDraftReturn = null;
+
+      const draft = {
+        id: uid(),
+        studentId: created.id,
+        date: d.date || new Date().toISOString().slice(0, 10),
+        startTime: d.startTime || '18:00',
+        endTime: d.endTime || '19:00',
+        type: d.type || 'regular',
+        subject: d.subject || subj || 'Химия',
+        topic: d.topic || '',
+        notes: d.notes || '',
+        homework: d.homework || {
+          text: '',
+          status: 'none'
+        }
+      };
+
+      openLessonModal(draft);
+
+    } else {
+      render();
+    }
+
+    toast('Ученик добавлен. Логин: ' + username);
+
+  } catch (error) {
+    console.error('Ошибка создания ученика:', error);
+    toast(error.message || 'Не удалось создать ученика');
+
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = 'Добавить ученика';
+    }
+  }
 }
 
 function openBulkStudentsModal() {
