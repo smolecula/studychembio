@@ -2819,24 +2819,45 @@ function shiftStudentCalendar(delta){const d=state.studentCalendarMonth?new Date
    ========================================================= */
 function renderAttachmentList(items, owner) {
   if (!items?.length) return '';
-  return `<div class="file-list">${items.map((f,i)=>`<div class="file-row"><span>📎</span><a href="${esc(f.url||'#')}" target="_blank" rel="noopener">${esc(f.name||'Файл')}</a><small>${esc(f.sizeLabel||'')}</small></div>`).join('')}</div>`;
-}
-async function uploadFilesToGitHub(fileList, meta) {
-  const endpoint = '/.netlify/functions/github-upload';
-  const out = [];
-  for (const file of fileList) {
-    const base64 = await new Promise((resolve,reject)=>{
-      const r=new FileReader(); r.onload=()=>resolve(String(r.result).split(',')[1]); r.onerror=()=>reject(new Error('Не удалось прочитать файл')); r.readAsDataURL(file);
-    });
-    const res = await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-      filename:file.name, content:base64, mimeType:file.type||'application/octet-stream',
-      lessonId:meta.lessonId, studentId:meta.studentId, owner:meta.owner, kind:meta.kind
-    })});
-    const data=await res.json().catch(()=>({}));
-    if(!res.ok) throw new Error(data.error||'Ошибка загрузки в GitHub');
-    out.push({name:file.name,path:data.path,url:data.url||data.download_url||'',sizeLabel:formatBytes(file.size),owner:meta.owner,createdAt:new Date().toISOString()});
-  }
-  return out;
+
+  return `
+    <div class="file-list">
+      ${items.map((f, i) => {
+        const name = esc(f.name || 'Файл');
+        const size = esc(f.sizeLabel || '');
+
+        if (f.storage === 'supabase' && f.path) {
+          const encodedPath = encodeURIComponent(f.path)
+            .replace(/'/g, '%27');
+
+          return `
+            <div class="file-row">
+              <span>📎</span>
+              <span style="flex:1;min-width:0">${name}</span>
+              <small>${size}</small>
+              <button class="btn sm"
+                type="button"
+                onclick="downloadStorageAttachment('${encodedPath}')">
+                Открыть
+              </button>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="file-row">
+            <span>📎</span>
+            <a href="${esc(f.url || '#')}"
+              target="_blank"
+              rel="noopener">
+              ${name}
+            </a>
+            <small>${size}</small>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
 }
   // ======================================================
 // ЗАГРУЗКА ФАЙЛОВ В SUPABASE STORAGE
