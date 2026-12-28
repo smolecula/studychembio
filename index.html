@@ -1263,11 +1263,11 @@ async function saveLessonFromModal(id, isNew) {
   if (files.length) {
     try {
       const uploaded = await uploadFilesToStorage(files, {
-  lessonId: id,
-  studentId,
-  owner: 'tutor',
-  kind: 'homework'
-});
+        lessonId: id,
+        studentId,
+        owner: 'tutor',
+        kind: 'homework'
+    });
       obj.homework.attachments = [...obj.homework.attachments, ...uploaded];
     } catch (e) { toast('Занятие сохранено, но загрузка файлов не удалась: ' + e.message); }
   }
@@ -4476,7 +4476,6 @@ start();
       if(hwLinkVal) setHwLink(prev,hwLinkVal);
       if(gradeVal||gradeComment){ prev.homework=prev.homework||{}; prev.homework.grade=gradeVal; prev.homework.gradeComment=gradeComment; prev.homework.gradedAt=new Date().toISOString(); }
     }
-    const fi=$('#les-hw-files'); if(fi) fi.value='';
     await _origSaveLesson.call(this,id,isNew);
     const saved=(state.lessons||[]).find(l=>l.id===id);
     if(saved){
