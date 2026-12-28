@@ -2916,6 +2916,76 @@ function renderResultSummary(lesson){
 
 /* ===== Встроенные сообщения, проверка ДЗ и администрирование ===== */
 function chatKey(studentId){return String(studentId);}
+  // Загрузка истории переписки из Supabase
+async function loadChatThread(studentId) {
+  const user = currentUser();
+
+  if (!user) {
+    throw new Error('Пользователь не авторизован');
+  }
+
+  const effectiveStudentId =
+    user.role === 'student' ? user.id : String(studentId || '');
+
+  const tutorId =
+    user.role === 'tutor' ? user.id : user.tutorId;
+
+  if (!tutorId || !effectiveStudentId) {
+    throw new Error('Не удалось определить участников чата');
+  }
+
+  const client =
+    typeof supabaseClient !== 'undefined'
+      ? supabaseClient
+      : null;
+
+  if (!client) {
+    throw new Error('Supabase не подключён');
+  }
+
+  const { data, error } = await client
+    .from('chat_messages')
+    .select('id, sender_id, payload, created_at')
+    .eq('tutor_id', tutorId)
+    .eq('student_id', effectiveStudentId)
+    .order('created_at', { ascending: true });
+
+  if (error) throw error;
+
+  const student = state.users.find(
+    u => u.id === effectiveStudentId
+  );
+
+  const tutor = state.users.find(
+    u => u.id === tutorId
+  );
+
+  const messages = (data || []).map(row => {
+    const payload =
+      row.payload && typeof row.payload === 'object'
+        ? row.payload
+        : {};
+
+    return {
+      ...payload,
+      id: row.id,
+      from: row.sender_id,
+      fromName:
+        row.sender_id === tutorId
+          ? (tutor?.name || 'Преподаватель')
+          : (student?.name || 'Ученик'),
+      time: row.created_at,
+      files: Array.isArray(payload.files) ? payload.files : [],
+      reactions: payload.reactions || {},
+      reactionByUser: payload.reactionByUser || {}
+    };
+  });
+
+  state.chats = state.chats || {};
+  state.chats[chatKey(effectiveStudentId)] = messages;
+
+  return messages;
+}
 function renderChatMessage(m, selected){
  const me=currentUser().id;
  if((m.hiddenFor||[]).includes(me)) return '';
