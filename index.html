@@ -2932,6 +2932,7 @@ function renderResultSummary(lesson){
 /* ===== Встроенные сообщения, проверка ДЗ и администрирование ===== */
 function chatKey(studentId){return String(studentId);}
   // Загрузка истории переписки из Supabase
+// Загрузка истории переписки из Supabase
 async function loadChatThread(studentId) {
   const user = currentUser();
 
@@ -2939,23 +2940,30 @@ async function loadChatThread(studentId) {
     throw new Error('Пользователь не авторизован');
   }
 
+  const client = supabaseClient;
+
+  // Получаем настоящий UUID текущего пользователя.
+  const { data: authData, error: authError } =
+    await client.auth.getUser();
+
+  if (authError || !authData.user) {
+    throw new Error('Сессия Supabase не найдена');
+  }
+
+  const authUserId = authData.user.id;
+
   const effectiveStudentId =
-    user.role === 'student' ? user.id : String(studentId || '');
+    user.role === 'student'
+      ? authUserId
+      : String(studentId || '');
 
   const tutorId =
-    user.role === 'tutor' ? user.id : user.tutorId;
+    user.role === 'tutor'
+      ? authUserId
+      : user.tutorId;
 
   if (!tutorId || !effectiveStudentId) {
     throw new Error('Не удалось определить участников чата');
-  }
-
-  const client =
-    typeof supabaseClient !== 'undefined'
-      ? supabaseClient
-      : null;
-
-  if (!client) {
-    throw new Error('Supabase не подключён');
   }
 
   const { data, error } = await client
@@ -2972,7 +2980,7 @@ async function loadChatThread(studentId) {
   );
 
   const tutor = state.users.find(
-    u => u.id === tutorId
+    u => u.role === 'tutor'
   );
 
   const messages = (data || []).map(row => {
@@ -2990,7 +2998,9 @@ async function loadChatThread(studentId) {
           ? (tutor?.name || 'Преподаватель')
           : (student?.name || 'Ученик'),
       time: row.created_at,
-      files: Array.isArray(payload.files) ? payload.files : [],
+      files: Array.isArray(payload.files)
+        ? payload.files
+        : [],
       reactions: payload.reactions || {},
       reactionByUser: payload.reactionByUser || {}
     };
