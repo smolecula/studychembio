@@ -3321,22 +3321,27 @@ init();
     }, 500);
   }
 
-  // Загружаем профиль и данные после авторизации.
-  async function activateSession(authUser) {
-    cloudReady = false;
+  // Загружаем данные в зависимости от роли пользователя.
+async function activateSession(authUser) {
+  cloudReady = false;
+  activeTutorId = null;
 
-    const { data: profile, error: profileError } = await sb
-      .from('profiles')
-      .select('id, role, name, subjects, active')
-      .eq('id', authUser.id)
-      .maybeSingle();
+  const { data: profile, error: profileError } = await sb
+    .from('profiles')
+    .select('id, role, tutor_id, name, subjects, active, username')
+    .eq('id', authUser.id)
+    .maybeSingle();
 
-    if (profileError) throw profileError;
+  if (profileError) throw profileError;
 
-    if (!profile || profile.role !== 'tutor' || profile.active !== true) {
-      throw new Error('Профиль репетитора не найден или отключён.');
-    }
+  if (!profile || profile.active !== true) {
+    throw new Error('Профиль пользователя не найден или отключён.');
+  }
 
+  // ==========================================
+  // РЕПЕТИТОР
+  // ==========================================
+  if (profile.role === 'tutor') {
     const { data: stateRow, error: stateError } = await sb
       .from('app_state')
       .select('data_json')
@@ -3348,6 +3353,7 @@ init();
     hasAppStateRow = !!stateRow;
 
     const cloudData = stateRow?.data_json;
+
     const hasCloudPayload =
       cloudData &&
       typeof cloudData === 'object' &&
@@ -3368,8 +3374,6 @@ init();
       applyPayload(cloudData);
     }
 
-    // Если облачных данных ещё нет, сохраняем текущие
-    // данные из localStorage в Supabase.
     attachTutor(authUser, profile);
 
     activeTutorId = authUser.id;
@@ -3389,7 +3393,54 @@ init();
     ) {
       bindCalendarDnD();
     }
+
+    return;
   }
+
+  // ==========================================
+  // УЧЕНИК
+  // ==========================================
+  if (profile.role === 'student') {
+    const { data, error } = await sb.functions.invoke(
+      'student-portal',
+      { body: {} }
+    );
+
+    if (error) {
+      console.error('Ошибка загрузки кабинета ученика:', error);
+      throw new Error(
+        'Не удалось загрузить данные ученика: ' + error.message
+      );
+    }
+
+    if (!data?.ok || !data.data) {
+      throw new Error(
+        data?.error || 'Сервер не вернул данные ученика.'
+      );
+    }
+
+    // Получаем только разрешённые данные ученика.
+    applyPayload(data.data);
+
+    state.currentUserId = authUser.id;
+    sessionStorage.setItem('currentUserId', authUser.id);
+
+    state.studentPortalTab = 'schedule';
+    state.studentProgramId = null;
+
+    // Ученик не записывает данные в app_state преподавателя.
+    cloudReady = false;
+    activeTutorId = null;
+    hasAppStateRow = false;
+
+    saveLocal();
+    render();
+
+    return;
+  }
+
+  throw new Error('Неизвестная роль пользователя.');
+}
 
   // Все вызовы save() теперь сохраняют локально
   // и ставят облачную запись в очередь.
@@ -3470,104 +3521,57 @@ init();
   };
 
   // Проверка сохранённой Supabase-сессии при открытии приложения.
-    async function start() {
-    try {
-      sb = getClient();
+async function start() {
+  try {
+    sb = getClient();
 
-      sb.auth.onAuthStateChange(event => {
-        if (event === 'PASSWORD_RECOVERY') {
-          recoveryInProgress = true;
-          window.renderPasswordRecovery();
-          return;
-        }
-
-        if (event === 'SIGNED_OUT') {
-          recoveryInProgress = false;
-          cloudReady = false;
-          activeTutorId = null;
-          state.currentUserId = null;
-          sessionStorage.removeItem('currentUserId');
-          render();
-        }
-      });
-
-      const { data, error } = await sb.auth.getSession();
-
-      if (error) throw error;
-
-      const recoveryRedirect =
-        window.location.hash.includes('type=recovery') ||
-        window.location.search.includes('type=recovery');
-
-      if (recoveryInProgress || recoveryRedirect) {
+    sb.auth.onAuthStateChange(event => {
+      if (event === 'PASSWORD_RECOVERY') {
         recoveryInProgress = true;
         window.renderPasswordRecovery();
         return;
       }
 
-      if (data.session?.user) {
-        await activateSession(data.session.user);
-      } else {
+      if (event === 'SIGNED_OUT') {
+        recoveryInProgress = false;
+        cloudReady = false;
+        activeTutorId = null;
         state.currentUserId = null;
+        sessionStorage.removeItem('currentUserId');
         render();
       }
+    });
 
-    } catch (error) {
-      console.error('Ошибка запуска Supabase:', error);
+    const { data, error } = await sb.auth.getSession();
+
+    if (error) throw error;
+
+    const recoveryRedirect =
+      window.location.hash.includes('type=recovery') ||
+      window.location.search.includes('type=recovery');
+
+    if (recoveryInProgress || recoveryRedirect) {
+      recoveryInProgress = true;
+      window.renderPasswordRecovery();
+      return;
+    }
+
+    if (data.session?.user) {
+      await activateSession(data.session.user);
+    } else {
       state.currentUserId = null;
       render();
     }
-  }  async function start() {
-    try {
-      sb = getClient();
 
-      sb.auth.onAuthStateChange(event => {
-        if (event === 'PASSWORD_RECOVERY') {
-          recoveryInProgress = true;
-          window.renderPasswordRecovery();
-          return;
-        }
-
-        if (event === 'SIGNED_OUT') {
-          recoveryInProgress = false;
-          cloudReady = false;
-          activeTutorId = null;
-          state.currentUserId = null;
-          sessionStorage.removeItem('currentUserId');
-          render();
-        }
-      });
-
-      const { data, error } = await sb.auth.getSession();
-
-      if (error) throw error;
-
-      const recoveryRedirect =
-        window.location.hash.includes('type=recovery') ||
-        window.location.search.includes('type=recovery');
-
-      if (recoveryInProgress || recoveryRedirect) {
-        recoveryInProgress = true;
-        window.renderPasswordRecovery();
-        return;
-      }
-
-      if (data.session?.user) {
-        await activateSession(data.session.user);
-      } else {
-        state.currentUserId = null;
-        render();
-      }
-
-    } catch (error) {
-      console.error('Ошибка запуска Supabase:', error);
-      state.currentUserId = null;
-      render();
-    }
+  } catch (error) {
+    console.error('Ошибка запуска Supabase:', error);
+    state.currentUserId = null;
+    render();
   }
+}
 
-  start();
-
+start();
+  
   console.log('Supabase Auth + Sync Layer загружен');
 })();
 </script>
