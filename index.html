@@ -3453,42 +3453,59 @@ async function activateSession(authUser) {
   };
 
   // Вход через Supabase Auth.
-  window.doLogin = async function () {
-    const emailEl = document.getElementById('login-email');
-    const pwdEl = document.getElementById('login-password');
-    const errEl = document.getElementById('login-error');
+  // Вход репетитора по email и ученика по логину.
+window.doLogin = async function () {
+  const emailEl = document.getElementById('login-email');
+  const pwdEl = document.getElementById('login-password');
+  const errEl = document.getElementById('login-error');
 
-    const email = (emailEl?.value || '').trim().toLowerCase();
-    const password = pwdEl?.value || '';
+  const identifier = (emailEl?.value || '').trim().toLowerCase();
+  const password = pwdEl?.value || '';
 
-    if (errEl) errEl.textContent = '';
+  if (errEl) errEl.textContent = '';
 
-    if (!email || !password) {
-      if (errEl) errEl.textContent = 'Введите email и пароль';
+  if (!identifier || !password) {
+    if (errEl) errEl.textContent = 'Введите логин/email и пароль';
+    return;
+  }
+
+  let authEmail = identifier;
+
+  // Если введён не email, считаем его логином ученика.
+  if (!identifier.includes('@')) {
+    if (
+      identifier.length < 3 ||
+      identifier.length > 30 ||
+      !/^[a-z0-9][a-z0-9_-]*[a-z0-9]$/.test(identifier)
+    ) {
+      if (errEl) errEl.textContent = 'Проверьте правильность логина';
       return;
     }
 
-    try {
-      sb = getClient();
+    authEmail =
+      `student.${identifier}@studychembio.sociologypc2023.workers.dev`;
+  }
 
-      const { data, error } = await sb.auth.signInWithPassword({
-        email,
-        password
-      });
+  try {
+    sb = getClient();
 
-      if (error) throw error;
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: authEmail,
+      password
+    });
 
-      await activateSession(data.user);
+    if (error) throw error;
 
-    } catch (error) {
-      console.error('Ошибка входа:', error);
+    await activateSession(data.user);
 
-      if (errEl) {
-        errEl.textContent = error.message || 'Не удалось войти';
-      }
+  } catch (error) {
+    console.error('Ошибка входа:', error);
+
+    if (errEl) {
+      errEl.textContent = 'Неверный логин/email или пароль';
     }
-  };
-
+  }
+};
   // Выход.
   window.logout = async function () {
     try {
