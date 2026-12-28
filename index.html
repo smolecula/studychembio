@@ -2859,6 +2859,7 @@ init();
   let hasAppStateRow = false;
   let saveTimer = null;
   let writeQueue = Promise.resolve();
+  let recoveryInProgress = false;
 
   // Используем уже созданный Supabase client.
   function getClient() {
@@ -2874,7 +2875,147 @@ init();
       'Supabase не подключён. Проверьте конфигурацию Supabase в index.html.'
     );
   }
+  // Отправка письма для восстановления пароля
+  window.sendPasswordReset = async function () {
+    const email = (
+      document.getElementById('login-email')?.value || ''
+    ).trim().toLowerCase();
 
+    const errorEl = document.getElementById('login-error');
+
+    if (errorEl) errorEl.textContent = '';
+
+    if (!email) {
+      if (errorEl) errorEl.textContent = 'Сначала введите email';
+      return;
+    }
+
+    try {
+      sb = sb || getClient();
+
+      const redirectTo =
+        window.location.origin + window.location.pathname;
+
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo
+      });
+
+      if (error) throw error;
+
+      if (errorEl) {
+        errorEl.textContent =
+          'Если аккаунт существует, письмо для восстановления отправлено.';
+      }
+
+    } catch (error) {
+      console.error('Ошибка восстановления пароля:', error);
+
+      if (errorEl) {
+        errorEl.textContent =
+          error.message || 'Не удалось отправить письмо.';
+      }
+    }
+  };
+
+
+  // Форма установки нового пароля
+  window.renderPasswordRecovery = function () {
+    $('#app').innerHTML = `
+      <div class="login-screen">
+        <div class="login-card">
+          <div class="login-logo">
+            <div class="mark">ЛК</div>
+            <div>Личный кабинет</div>
+          </div>
+
+          <h2 style="font-size:19px;margin-bottom:8px">
+            Новый пароль
+          </h2>
+
+          <p class="sub" style="margin-bottom:20px">
+            Придумайте новый пароль для входа в платформу.
+          </p>
+
+          <label class="lbl">Новый пароль</label>
+          <input class="inp" id="new-password"
+            type="password"
+            autocomplete="new-password"
+            placeholder="Введите новый пароль">
+
+          <label class="lbl" style="margin-top:12px">
+            Повторите пароль
+          </label>
+          <input class="inp" id="new-password-confirm"
+            type="password"
+            autocomplete="new-password"
+            placeholder="Повторите новый пароль">
+
+          <button class="btn primary block"
+            style="margin-top:16px"
+            onclick="saveRecoveredPassword()">
+            Сохранить новый пароль
+          </button>
+
+          <div class="login-error"
+            id="password-recovery-error"></div>
+        </div>
+      </div>
+    `;
+  };
+
+
+  // Сохранение нового пароля
+  window.saveRecoveredPassword = async function () {
+    const password =
+      document.getElementById('new-password')?.value || '';
+
+    const confirmPassword =
+      document.getElementById('new-password-confirm')?.value || '';
+
+    const errorEl =
+      document.getElementById('password-recovery-error');
+
+    if (errorEl) errorEl.textContent = '';
+
+    if (password.length < 8) {
+      if (errorEl) {
+        errorEl.textContent =
+          'Пароль должен содержать не менее 8 символов.';
+      }
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      if (errorEl) errorEl.textContent = 'Пароли не совпадают.';
+      return;
+    }
+
+    try {
+      sb = sb || getClient();
+
+      const { data, error } = await sb.auth.updateUser({
+        password
+      });
+
+      if (error) throw error;
+
+      if (!data.user) {
+        throw new Error('Не удалось получить профиль пользователя.');
+      }
+
+      recoveryInProgress = false;
+
+      await activateSession(data.user);
+
+    } catch (error) {
+      console.error('Ошибка установки пароля:', error);
+
+      if (errorEl) {
+        errorEl.textContent =
+          error.message || 'Не удалось сохранить новый пароль.';
+      }
+    }
+  };
   // Собираем данные приложения без паролей.
   function buildPayload() {
     return {
@@ -3147,7 +3288,23 @@ init();
       sb = getClient();
 
       sb.auth.onAuthStateChange(event => {
-        if (event === 'SIGNED_OUT') {
+
+  if (event === 'PASSWORD_RECOVERY') {
+    recoveryInProgress = true;
+    window.renderPasswordRecovery();
+    return;
+  }
+
+  if (event === 'SIGNED_OUT') {
+    recoveryInProgress = false;
+    cloudReady = false;
+    activeTutorId = null;
+    state.currentUserId = null;
+    sessionStorage.removeItem('currentUserId');
+    render();
+  }
+
+});
           cloudReady = false;
           activeTutorId = null;
           state.currentUserId = null;
@@ -3160,9 +3317,19 @@ init();
 
       if (error) throw error;
 
-      if (data.session?.user) {
-        await activateSession(data.session.user);
-      } else {
+const recoveryRedirect =
+  window.location.hash.includes('type=recovery') ||
+  window.location.search.includes('type=recovery');
+
+if (recoveryInProgress || recoveryRedirect) {
+  recoveryInProgress = true;
+  window.renderPasswordRecovery();
+  return;
+}
+
+if (data.session?.user) {
+  await activateSession(data.session.user);
+} else {
         state.currentUserId = null;
         render();
       }
