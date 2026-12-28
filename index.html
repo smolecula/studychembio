@@ -2833,150 +2833,334 @@ function init() {
 init();
 </script>
 <!-- ============================================================
-     AUTH + SYNC LAYER для Worker API
+     AUTH + SYNC LAYER для Supabase
      ============================================================ -->
 <script>
 (function () {
-  const API_BASE = 'https://studychembio-api.sociologypc2023.workers.dev';
-  const TOKEN_KEY = 'sb_token';
+  let sb = null;
+  let activeTutorId = null;
+  let cloudReady = false;
+  let hasAppStateRow = false;
+  let saveTimer = null;
+  let writeQueue = Promise.resolve();
 
-  function whenReady(fn) {
-    if (typeof state !== 'undefined' && typeof save === 'function' && typeof render === 'function' && typeof window.doLogin === 'function') {
-      fn();
-    } else {
-      setTimeout(() => whenReady(fn), 50);
+  // Используем уже созданный Supabase client.
+  function getClient() {
+    if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+      return supabaseClient;
+    }
+
+    if (window.supabaseClient) {
+      return window.supabaseClient;
+    }
+
+    throw new Error(
+      'Supabase не подключён. Проверьте конфигурацию Supabase в index.html.'
+    );
+  }
+
+  // Собираем данные приложения без паролей.
+  function buildPayload() {
+    return {
+      users: (state.users || [])
+        .filter(Boolean)
+        .map(user => {
+          const copy = { ...user };
+          delete copy.password;
+          return copy;
+        }),
+      programs: state.programs || [],
+      lessons: state.lessons || [],
+      settings: state.settings || { season: 'off' },
+      rubrics: state.rubrics || [],
+      results: state.results || [],
+      chats: state.chats || {}
+    };
+  }
+
+  // Сохраняем локальную резервную копию.
+  function saveLocal() {
+    try {
+      localStorage.setItem(
+        'teacher_planner_v4',
+        JSON.stringify(buildPayload())
+      );
+    } catch (error) {
+      console.warn('Ошибка локального сохранения:', error);
     }
   }
 
-  function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
-  function setToken(t) { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); }
-
-  async function api(path, opts = {}) {
-    const token = getToken();
-    const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
-    if (token) headers['Authorization'] = 'Bearer ' + token;
-    const res = await fetch(API_BASE + path, Object.assign({}, opts, { headers }));
-    let data = null;
-    try { data = await res.json(); } catch (_) {}
-    if (!res.ok) {
-      const msg = (data && data.error) ? data.error : ('HTTP ' + res.status);
-      throw new Error(msg);
-    }
-    return data;
+  function applyPayload(data) {
+    state.users = Array.isArray(data.users) ? data.users : [];
+    state.programs = Array.isArray(data.programs) ? data.programs : [];
+    state.lessons = Array.isArray(data.lessons) ? data.lessons : [];
+    state.settings = data.settings || { season: 'off' };
+    state.rubrics = Array.isArray(data.rubrics) ? data.rubrics : [];
+    state.results = Array.isArray(data.results) ? data.results : [];
+    state.chats =
+      data.chats && typeof data.chats === 'object'
+        ? data.chats
+        : {};
   }
 
-  whenReady(() => {
-    const _originalSave = save;
+  // Создаём совместимую запись репетитора для старого интерфейса.
+  function attachTutor(authUser, profile) {
+    const previousTutor =
+      state.users.find(user => user && user.role === 'tutor') || {};
 
-    window.save = function () {
-      _originalSave();
-      const token = getToken();
-      if (!token) return;
-      const payload = {
-        users: state.users || [],
-        programs: state.programs || [],
-        lessons: state.lessons || [],
-        settings: state.settings || { season: 'off' },
-        rubrics: state.rubrics || [],
-        results: state.results || [],
-        chats: state.chats || {}
-      };
-      api('/api/state', {
-        method: 'PUT',
-        body: JSON.stringify({ data: payload })
-      }).catch(err => console.warn('Sync error:', err.message));
+    const otherUsers = state.users.filter(
+      user => user && user.role !== 'tutor'
+    );
+
+    const oldSubjects = Array.isArray(previousTutor.subjects)
+      ? previousTutor.subjects
+      : [];
+
+    const profileSubjects = Array.isArray(profile.subjects)
+      ? profile.subjects
+      : [];
+
+    const tutor = {
+      ...previousTutor,
+      id: authUser.id,
+      email: authUser.email || previousTutor.email || '',
+      role: 'tutor',
+      name:
+        previousTutor.name && previousTutor.name !== 'Преподаватель'
+          ? previousTutor.name
+          : (profile.name || 'Преподаватель'),
+      subjects: oldSubjects.length ? oldSubjects : profileSubjects
     };
 
-    async function pullState() {
-      const token = getToken();
-      if (!token) {
+    state.users = [tutor, ...otherUsers];
+    state.currentUserId = authUser.id;
+
+    sessionStorage.setItem('currentUserId', authUser.id);
+  }
+
+  // Записываем данные репетитора в app_state.
+  async function writeCloudState() {
+    if (!cloudReady || !activeTutorId) return;
+
+    const payload = buildPayload();
+
+    if (hasAppStateRow) {
+      const { error } = await sb
+        .from('app_state')
+        .update({ data_json: payload })
+        .eq('tutor_id', activeTutorId);
+
+      if (error) throw error;
+    } else {
+      const { error } = await sb
+        .from('app_state')
+        .insert({
+          tutor_id: activeTutorId,
+          data_json: payload
+        });
+
+      if (error) throw error;
+
+      hasAppStateRow = true;
+    }
+  }
+
+  function queueCloudSave() {
+    clearTimeout(saveTimer);
+
+    saveTimer = setTimeout(() => {
+      writeQueue = writeQueue
+        .then(() => writeCloudState())
+        .catch(error => {
+          console.warn('Ошибка синхронизации с Supabase:', error.message);
+        });
+    }, 500);
+  }
+
+  // Загружаем профиль и данные после авторизации.
+  async function activateSession(authUser) {
+    cloudReady = false;
+
+    const { data: profile, error: profileError } = await sb
+      .from('profiles')
+      .select('id, role, name, subjects, active')
+      .eq('id', authUser.id)
+      .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    if (!profile || profile.role !== 'tutor' || profile.active !== true) {
+      throw new Error('Профиль репетитора не найден или отключён.');
+    }
+
+    const { data: stateRow, error: stateError } = await sb
+      .from('app_state')
+      .select('data_json')
+      .eq('tutor_id', authUser.id)
+      .maybeSingle();
+
+    if (stateError) throw stateError;
+
+    hasAppStateRow = !!stateRow;
+
+    const cloudData = stateRow?.data_json;
+    const hasCloudPayload =
+      cloudData &&
+      typeof cloudData === 'object' &&
+      !Array.isArray(cloudData) &&
+      [
+        'users',
+        'programs',
+        'lessons',
+        'settings',
+        'rubrics',
+        'results',
+        'chats'
+      ].some(key =>
+        Object.prototype.hasOwnProperty.call(cloudData, key)
+      );
+
+    if (hasCloudPayload) {
+      applyPayload(cloudData);
+    }
+
+    // Если облачных данных ещё нет, сохраняем текущие
+    // данные из localStorage в Supabase.
+    attachTutor(authUser, profile);
+
+    activeTutorId = authUser.id;
+    cloudReady = true;
+
+    saveLocal();
+
+    if (!hasCloudPayload) {
+      await writeCloudState();
+    }
+
+    render();
+
+    if (
+      state.page === 'calendar' &&
+      currentUser()?.role === 'tutor'
+    ) {
+      bindCalendarDnD();
+    }
+  }
+
+  // Все вызовы save() теперь сохраняют локально
+  // и ставят облачную запись в очередь.
+  window.save = function () {
+    saveLocal();
+
+    if (cloudReady && activeTutorId) {
+      queueCloudSave();
+    }
+  };
+
+  // Вход через Supabase Auth.
+  window.doLogin = async function () {
+    const emailEl = document.getElementById('login-email');
+    const pwdEl = document.getElementById('login-password');
+    const errEl = document.getElementById('login-error');
+
+    const email = (emailEl?.value || '').trim().toLowerCase();
+    const password = pwdEl?.value || '';
+
+    if (errEl) errEl.textContent = '';
+
+    if (!email || !password) {
+      if (errEl) errEl.textContent = 'Введите email и пароль';
+      return;
+    }
+
+    try {
+      sb = getClient();
+
+      const { data, error } = await sb.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      await activateSession(data.user);
+
+    } catch (error) {
+      console.error('Ошибка входа:', error);
+
+      if (errEl) {
+        errEl.textContent = error.message || 'Не удалось войти';
+      }
+    }
+  };
+
+  // Выход.
+  window.logout = async function () {
+    try {
+      clearTimeout(saveTimer);
+
+      if (cloudReady && activeTutorId) {
+        writeQueue = writeQueue
+          .then(() => writeCloudState())
+          .catch(error => {
+            console.warn('Ошибка сохранения перед выходом:', error);
+          });
+
+        await writeQueue;
+      }
+
+      if (sb) {
+        await sb.auth.signOut();
+      }
+
+    } catch (error) {
+      console.warn('Ошибка выхода:', error);
+
+    } finally {
+      cloudReady = false;
+      activeTutorId = null;
+      state.currentUserId = null;
+      sessionStorage.removeItem('currentUserId');
+      render();
+    }
+  };
+
+  // Проверка сохранённой Supabase-сессии при открытии приложения.
+  async function start() {
+    try {
+      sb = getClient();
+
+      sb.auth.onAuthStateChange(event => {
+        if (event === 'SIGNED_OUT') {
+          cloudReady = false;
+          activeTutorId = null;
+          state.currentUserId = null;
+          sessionStorage.removeItem('currentUserId');
+          render();
+        }
+      });
+
+      const { data, error } = await sb.auth.getSession();
+
+      if (error) throw error;
+
+      if (data.session?.user) {
+        await activateSession(data.session.user);
+      } else {
         state.currentUserId = null;
         render();
-        return;
       }
-      try {
-        const sess = await api('/api/session');
-        if (!sess || !sess.ok || !sess.user) {
-          setToken('');
-          state.currentUserId = null;
-          render();
-          return;
-        }
-        const res = await api('/api/state');
-        if (res && res.ok && res.data) {
-          state.users = res.data.users || [];
-          state.programs = res.data.programs || [];
-          state.lessons = res.data.lessons || [];
-          state.settings = res.data.settings || { season: 'off' };
-          state.rubrics = res.data.rubrics || [];
-          state.results = res.data.results || [];
-          state.chats = res.data.chats || {};
-          state.users.forEach(u => { if (u) delete u.password; });
-          state.currentUserId = sess.user.id;
-          sessionStorage.setItem('currentUserId', sess.user.id);
-          _originalSave();
-        } else {
-          state.currentUserId = null;
-        }
-      } catch (e) {
-        console.warn('Pull error:', e.message);
-        state.currentUserId = null;
-      }
+
+    } catch (error) {
+      console.error('Ошибка запуска Supabase:', error);
+      state.currentUserId = null;
       render();
     }
+  }
 
-    window.doLogin = async function () {
-      const emailEl = document.getElementById('login-email');
-      const pwdEl = document.getElementById('login-password');
-      const errEl = document.getElementById('login-error');
-      const email = (emailEl && emailEl.value || '').trim().toLowerCase();
-      const password = (pwdEl && pwdEl.value) || '';
-      if (errEl) errEl.textContent = '';
-      if (!email || !password) {
-        if (errEl) errEl.textContent = 'Введите email и пароль';
-        return;
-      }
-      try {
-        const res = await fetch(API_BASE + '/api/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || 'Неверный email или пароль');
-        }
-        setToken(data.token);
-        state.currentUserId = data.user.id;
-        sessionStorage.setItem('currentUserId', data.user.id);
-        await pullState();
-      } catch (e) {
-        if (errEl) errEl.textContent = e.message;
-      }
-    };
+  start();
 
-    window.logout = async function () {
-      try { await api('/api/logout', { method: 'POST' }); } catch (_) {}
-      setToken('');
-      state.currentUserId = null;
-      sessionStorage.removeItem('currentUserId');
-      render();
-    };
-
-    if (getToken()) {
-      pullState();
-    } else if (state.currentUserId) {
-      state.currentUserId = null;
-      sessionStorage.removeItem('currentUserId');
-      render();
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && getToken()) pullState();
-    });
-
-    console.log('Auth+Sync Layer активен');
-  });
+  console.log('Supabase Auth + Sync Layer загружен');
 })();
 </script>
 </body>
