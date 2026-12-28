@@ -3283,28 +3283,19 @@ init();
   };
 
   // Проверка сохранённой Supabase-сессии при открытии приложения.
-  async function start() {
+    async function start() {
     try {
       sb = getClient();
 
       sb.auth.onAuthStateChange(event => {
+        if (event === 'PASSWORD_RECOVERY') {
+          recoveryInProgress = true;
+          window.renderPasswordRecovery();
+          return;
+        }
 
-  if (event === 'PASSWORD_RECOVERY') {
-    recoveryInProgress = true;
-    window.renderPasswordRecovery();
-    return;
-  }
-
-  if (event === 'SIGNED_OUT') {
-    recoveryInProgress = false;
-    cloudReady = false;
-    activeTutorId = null;
-    state.currentUserId = null;
-    sessionStorage.removeItem('currentUserId');
-    render();
-  }
-
-});
+        if (event === 'SIGNED_OUT') {
+          recoveryInProgress = false;
           cloudReady = false;
           activeTutorId = null;
           state.currentUserId = null;
@@ -3317,19 +3308,66 @@ init();
 
       if (error) throw error;
 
-const recoveryRedirect =
-  window.location.hash.includes('type=recovery') ||
-  window.location.search.includes('type=recovery');
+      const recoveryRedirect =
+        window.location.hash.includes('type=recovery') ||
+        window.location.search.includes('type=recovery');
 
-if (recoveryInProgress || recoveryRedirect) {
-  recoveryInProgress = true;
-  window.renderPasswordRecovery();
-  return;
-}
+      if (recoveryInProgress || recoveryRedirect) {
+        recoveryInProgress = true;
+        window.renderPasswordRecovery();
+        return;
+      }
 
-if (data.session?.user) {
-  await activateSession(data.session.user);
-} else {
+      if (data.session?.user) {
+        await activateSession(data.session.user);
+      } else {
+        state.currentUserId = null;
+        render();
+      }
+
+    } catch (error) {
+      console.error('Ошибка запуска Supabase:', error);
+      state.currentUserId = null;
+      render();
+    }
+  }  async function start() {
+    try {
+      sb = getClient();
+
+      sb.auth.onAuthStateChange(event => {
+        if (event === 'PASSWORD_RECOVERY') {
+          recoveryInProgress = true;
+          window.renderPasswordRecovery();
+          return;
+        }
+
+        if (event === 'SIGNED_OUT') {
+          recoveryInProgress = false;
+          cloudReady = false;
+          activeTutorId = null;
+          state.currentUserId = null;
+          sessionStorage.removeItem('currentUserId');
+          render();
+        }
+      });
+
+      const { data, error } = await sb.auth.getSession();
+
+      if (error) throw error;
+
+      const recoveryRedirect =
+        window.location.hash.includes('type=recovery') ||
+        window.location.search.includes('type=recovery');
+
+      if (recoveryInProgress || recoveryRedirect) {
+        recoveryInProgress = true;
+        window.renderPasswordRecovery();
+        return;
+      }
+
+      if (data.session?.user) {
+        await activateSession(data.session.user);
+      } else {
         state.currentUserId = null;
         render();
       }
