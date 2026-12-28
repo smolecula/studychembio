@@ -3074,25 +3074,39 @@ async function sendChatMessage(studentId) {
   }
 
   if (!textValue && !files.length) {
-    toast('Введите сообщение или прикрепите файл');
+    toast('Введите сообщение или прикрепите файлы');
     return;
   }
 
-  const effectiveStudentId =
-    user.role === 'student' ? user.id : String(studentId || '');
-
-  const tutorId =
-    user.role === 'tutor' ? user.id : user.tutorId;
-
-  if (!tutorId || !effectiveStudentId) {
-    toast('Не удалось определить участников чата');
-    return;
-  }
+  const client = supabaseClient;
 
   try {
+    // Получаем настоящий UUID из Supabase Auth.
+    const { data: authData, error: authError } =
+      await client.auth.getUser();
+
+    if (authError || !authData.user) {
+      throw new Error('Сессия Supabase не найдена');
+    }
+
+    const authUser = authData.user;
+
+    const effectiveStudentId =
+      user.role === 'student'
+        ? authUser.id
+        : String(studentId || '');
+
+    const tutorId =
+      user.role === 'tutor'
+        ? authUser.id
+        : user.tutorId;
+
+    if (!tutorId || !effectiveStudentId) {
+      throw new Error('Не удалось определить участников чата');
+    }
+
     let uploadedFiles = [];
 
-    // Пока сохраняем прежний механизм загрузки вложений.
     if (files.length) {
       uploadedFiles = await uploadFilesToGitHub(files, {
         lessonId: 'chat-' + effectiveStudentId,
@@ -3112,12 +3126,12 @@ async function sendChatMessage(studentId) {
       readBy: []
     };
 
-    const { data, error } = await supabaseClient
+    const { data, error } = await client
       .from('chat_messages')
       .insert({
         tutor_id: tutorId,
         student_id: effectiveStudentId,
-        sender_id: user.id,
+        sender_id: authUser.id,
         payload
       })
       .select('id, sender_id, payload, created_at')
@@ -3143,7 +3157,6 @@ async function sendChatMessage(studentId) {
     chatPendingFiles = [];
 
     render();
-
     toast('Сообщение отправлено');
 
   } catch (error) {
