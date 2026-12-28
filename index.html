@@ -2833,6 +2833,184 @@ async function uploadFilesToGitHub(fileList, meta) {
   }
   return out;
 }
+  // ======================================================
+// ЗАГРУЗКА ФАЙЛОВ В SUPABASE STORAGE
+// ======================================================
+
+async function uploadFilesToStorage(fileList, meta = {}) {
+  const files = Array.from(fileList || []);
+
+  if (!files.length) return [];
+
+  const client =
+    typeof supabaseClient !== 'undefined'
+      ? supabaseClient
+      : window.supabaseClient;
+
+  if (!client) {
+    throw new Error('Supabase не подключён');
+  }
+
+  // Проверяем авторизованного пользователя.
+  const { data: authData, error: authError } =
+    await client.auth.getUser();
+
+  if (authError || !authData.user) {
+    throw new Error('Не найдена активная сессия');
+  }
+
+  const authUser = authData.user;
+
+  // Получаем актуальный профиль из Supabase.
+  const { data: profile, error: profileError } =
+    await client
+      .from('profiles')
+      .select('id, role, tutor_id, active')
+      .eq('id', authUser.id)
+      .maybeSingle();
+
+  if (profileError) throw profileError;
+
+  if (!profile || profile.active !== true) {
+    throw new Error('Профиль пользователя не найден');
+  }
+
+  let tutorId;
+  let studentId;
+
+  if (profile.role === 'tutor') {
+    tutorId = authUser.id;
+    studentId = String(meta.studentId || '');
+
+    if (!studentId) {
+      throw new Error('Не указан ученик');
+    }
+  } else if (profile.role === 'student') {
+    tutorId = profile.tutor_id;
+    studentId = authUser.id;
+
+    if (!tutorId) {
+      throw new Error('Не найден преподаватель ученика');
+    }
+
+    if (meta.owner !== 'student') {
+      throw new Error('Ученику разрешена только загрузка собственных файлов');
+    }
+  } else {
+    throw new Error('Недопустимая роль пользователя');
+  }
+
+  const allowedTypes = new Set([
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'text/csv',
+    'text/plain',
+    'application/zip',
+    'image/jpeg',
+    'image/png',
+    'image/webp'
+  ]);
+
+  const maxSize = 50 * 1024 * 1024;
+
+  const safeSegment = value =>
+    String(value || 'general')
+      .replace(/[^a-zA-Z0-9_-]/g, '_')
+      .slice(0, 100);
+
+  const safeFileName = value =>
+    String(value || 'file')
+      .replace(/[\/\\]/g, '_')
+      .replace(/[\u0000-\u001f]/g, '')
+      .slice(0, 180);
+
+  const out = [];
+
+  for (const file of files) {
+    if (file.size > maxSize) {
+      throw new Error(
+        `Файл "${file.name}" превышает ограничение 50 МБ`
+      );
+    }
+
+    const mimeType = file.type || 'application/octet-stream';
+
+    if (!allowedTypes.has(mimeType)) {
+      throw new Error(
+        `Формат файла "${file.name}" пока не поддерживается`
+      );
+    }
+
+    const lessonId = safeSegment(meta.lessonId);
+    const kind = safeSegment(meta.kind);
+
+    const fileName =
+      `${Date.now()}_${crypto.randomUUID()}_${safeFileName(file.name)}`;
+
+    // Структура:
+    // tutor UUID / student UUID / lesson ID / kind / filename
+    const storagePath =
+      `${tutorId}/${studentId}/${lessonId}/${kind}/${fileName}`;
+
+    const { data, error } = await client.storage
+      .from('lesson-files')
+      .upload(storagePath, file, {
+        contentType: mimeType,
+        upsert: false
+      });
+
+    if (error) {
+      throw new Error(
+        `Не удалось загрузить "${file.name}": ${error.message}`
+      );
+    }
+
+    out.push({
+      name: file.name,
+      path: data.path,
+      bucket: 'lesson-files',
+      storage: 'supabase',
+      mimeType,
+      size: file.size,
+      sizeLabel: formatBytes(file.size),
+      owner: meta.owner || profile.role,
+      kind: meta.kind || 'attachment',
+      createdAt: new Date().toISOString()
+    });
+  }
+
+  return out;
+}
+
+
+// Получение временной ссылки на приватный файл.
+async function downloadStorageAttachment(encodedPath) {
+  try {
+    const client =
+      typeof supabaseClient !== 'undefined'
+        ? supabaseClient
+        : window.supabaseClient;
+
+    const path = decodeURIComponent(encodedPath);
+
+    const { data, error } = await client.storage
+      .from('lesson-files')
+      .createSignedUrl(path, 60);
+
+    if (error) throw error;
+
+    window.location.assign(data.signedUrl);
+
+  } catch (error) {
+    console.error('Ошибка скачивания файла:', error);
+    toast('Не удалось открыть файл: ' + error.message);
+  }
+}
 function formatBytes(n){return n<1024?`${n} Б`:n<1048576?`${(n/1024).toFixed(1)} КБ`:`${(n/1048576).toFixed(1)} МБ`;}
 async function uploadStudentHomework(lessonId, files) {
   const list=Array.from(files||[]); if(!list.length)return;
