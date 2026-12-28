@@ -2822,34 +2822,36 @@ function renderAttachmentList(items, owner) {
 
   return `
     <div class="file-list">
-      ${items.map((f, i) => {
+      ${items.map(f => {
         const name = esc(f.name || 'Файл');
         const size = esc(f.sizeLabel || '');
 
+        // Новые файлы Supabase Storage
         if (f.storage === 'supabase' && f.path) {
-          const encodedPath = encodeURIComponent(f.path)
-            .replace(/'/g, '%27');
+          const path = encodeURIComponent(f.path);
 
           return `
             <div class="file-row">
               <span>📎</span>
               <span style="flex:1;min-width:0">${name}</span>
               <small>${size}</small>
-              <button class="btn sm"
+              <button
+                class="btn sm"
                 type="button"
-                onclick="downloadStorageAttachment('${encodedPath}')">
-                Открыть
+                onclick="downloadStorageAttachment('${path}')">
+                Скачать
               </button>
             </div>
           `;
         }
 
+        // Старые файлы GitHub
         return `
           <div class="file-row">
             <span>📎</span>
             <a href="${esc(f.url || '#')}"
-              target="_blank"
-              rel="noopener">
+               target="_blank"
+               rel="noopener">
               ${name}
             </a>
             <small>${size}</small>
